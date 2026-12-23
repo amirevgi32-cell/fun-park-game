@@ -1,11 +1,11 @@
 {
- "html": 3,
- "apk": 2,
+ "html": 4,
+ "apk": 3,
  "minApk": 1,
- "name": "1.1",
- "notes": "חלון עדכון קופץ כשיש גרסה חדשה",
- "htmlSha": "2deca3324009aa31ee89068bc9043cca10af20b1e2cb09f9e398503257578027",
- "apkSha": "db5ae754ebd65828b93f6c883c59b4c102388cdbc269ce48f4c62019dca7567a",
- "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/38d171d24b9b9198b9260e76c0a64bada9e64f85/index.html",
- "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/38d171d24b9b9198b9260e76c0a64bada9e64f85/park.apk"
+ "name": "1.2",
+ "notes": "מטים, מנערים ונושפים על נרות! וגם מתנה יומית",
+ "htmlSha": "12442cfb21914c6269c489a83c19e20e01bde752d3f2183cc34c43323f158995",
+ "apkSha": "b98654f0dbcf8e45e5a375fbe83a91b309ee78a76d6779ce5277affac5261a0e",
+ "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/d0a1972a4cd68ec10d2677cbd7a44eda27394379/index.html",
+ "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/d0a1972a4cd68ec10d2677cbd7a44eda27394379/park.apk"
 }
