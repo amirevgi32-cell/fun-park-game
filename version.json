@@ -1,9 +1,11 @@
 {
- "html": 2,
+ "html": 3,
  "apk": 2,
  "minApk": 1,
  "name": "1.1",
- "notes": "גרפיקה חדשה, משחקים פשוטים לפי גיל, טיפים להורים ותשובה בלחיצה אחת",
- "htmlSha": "f6da1ac074b9230d089e9cad4e37a248370276ffed8ffb0313d564ba8c3839dc",
- "apkSha": "554bf1d0d60f90a57d8ac24a79de8adccfdfc2a7c815dff3cb0b232d258f21e9"
+ "notes": "חלון עדכון קופץ כשיש גרסה חדשה",
+ "htmlSha": "2deca3324009aa31ee89068bc9043cca10af20b1e2cb09f9e398503257578027",
+ "apkSha": "db5ae754ebd65828b93f6c883c59b4c102388cdbc269ce48f4c62019dca7567a",
+ "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/38d171d24b9b9198b9260e76c0a64bada9e64f85/index.html",
+ "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/38d171d24b9b9198b9260e76c0a64bada9e64f85/park.apk"
 }
