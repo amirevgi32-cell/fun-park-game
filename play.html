@@ -71,6 +71,8 @@ button.win:disabled{opacity:1!important;transform:scale(1.08);filter:none}.hs bu
 <script>
 {/* ===== עזרים ===== */
 const $=s=>document.querySelector(s);
+/* מחשב עם עכבר: בלי הטיה ונשיפה, ועם ניסוחים של עכבר ומקלדת */
+const PC=!matchMedia('(pointer:coarse)').matches;
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -558,10 +560,20 @@ Object.assign(T,{
  cake:['נשפי על הנרות!','נשוף על הנרות!','נושפים על הנרות!'],cakeT:['געי בנרות כדי לכבות','גע בנרות כדי לכבות','נוגעים בנרות כדי לכבות'],cakeN:'נשארו {n}',cakeEnd:'כל הנרות כבו! עוד 5 מטבעות',
  shake:['נערי את הטלפון, או לחצי והחזיקי','נער את הטלפון, או לחץ והחזק','מנערים את הטלפון, או לוחצים ומחזיקים'],tilt:['הטי את הטלפון כדי לרכוב!','הטה את הטלפון כדי לרכוב!','מטים את הטלפון כדי לרכוב!'],
  gift:'המתנה של היום!',giftB:'5 מטבעות מפומפי. מחר מחכה עוד אחת.'});
+if(PC)Object.assign(T,{
+ cakeT:['לחצי על הנרות, או על מקש הרווח','לחץ על הנרות, או על מקש הרווח','לוחצים על הנרות, או על מקש הרווח'],
+ pRide:['חיצים ימינה ושמאלה, ואספי גבינה!','חיצים ימינה ושמאלה, ואסוף גבינה!','חיצים ימינה ושמאלה, ואוספים גבינה!'],
+ nCut:['גררי את העכבר וחתכי','גרור את העכבר וחתוך','גוררים את העכבר וחותכים'],
+ nBlend:['החזיקי את העכבר או את מקש הרווח כדי לערבב','החזק את העכבר או את מקש הרווח כדי לערבב','מחזיקים את העכבר או את מקש הרווח כדי לערבב'],
+ kFind:['לחצי על מה שנוצץ!','לחץ על מה שנוצץ!','לוחצים על מה שנוצץ!'],
+ kDark:['חשוך! האירי בפנס ולחצי על מה שנוצץ','חשוך! האר בפנס ולחץ על מה שנוצץ','חשוך! מאירים בפנס ולוחצים על מה שנוצץ'],
+ pHouse:['לחצי על הבית הנכון','לחץ על הבית הנכון','לוחצים על הבית הנכון'],
+ kKey:['לחצי על המפתח הנכון','לחץ על המפתח הנכון','לוחצים על המפתח הנכון'],
+ pFrac:['לחצי על הפיצה הנכונה','לחץ על הפיצה הנכונה','לוחצים על הפיצה הנכונה']});
 const Sense={tilt:0,shake:0,seen:false,on:false,stream:null,node:null,src:null,level:0,
  /* בארטיפקט החיישנים חסומים, ולכן לא מציעים אותם */
  host(){return !!(window.claude&&window.claude.use)},
- can(k){if(k==='notif')return !!(window.ParkNative&&window.ParkNative.notifOn);if(this.host())return false;return k==='tilt'?!!window.DeviceOrientationEvent&&navigator.maxTouchPoints>0:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&navigator.maxTouchPoints>0},
+ can(k){if(k==='notif')return !!(window.ParkNative&&window.ParkNative.notifOn);if(this.host())return false;if(PC)return false;return k==='tilt'?!!window.DeviceOrientationEvent&&navigator.maxTouchPoints>0:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&navigator.maxTouchPoints>0},
  ok(k){return this.can(k)&&S.perm[k]===true},
  /* חייב לרוץ מתוך לחיצה */
  async askTilt(){try{for(const E of [window.DeviceOrientationEvent,window.DeviceMotionEvent])if(E&&E.requestPermission&&await E.requestPermission()!=='granted')return false;this.listen();return true}catch(e){return false}},
@@ -578,8 +590,8 @@ const Sense={tilt:0,shake:0,seen:false,on:false,stream:null,node:null,src:null,l
 /* --- בקשה בזמן הנכון: פומפי מסביר, ואז הטלפון שואל --- */
 let gateThen=null,permDone=null;
 function askPerm(k){return new Promise(res=>{if(!Sense.can(k)||S.perm[k]!=null)return res();permDone=()=>{permDone=null;res()};const n={tilt:'pmTilt',mic:'pmMic',notif:'pmNotif'}[k];
- openModal(`<canvas width="150" height="140" data-b="cheer:1.05"></canvas><h2>${hey(t(n+'Q'))}</h2><p>${t(n+'B')}</p>${btn('permYes',t(k==='tilt'?'pmYes':'pmYesP'),'go',`data-v="${k}"`)}${btn('permNo',t('pmNo'),'alt big',`data-v="${k}"`)}`,'mid perm')})}
-async function permYes(k,back){if(k==='tilt'||back){const r=k==='tilt'?await Sense.askTilt():k==='mic'?await Sense.askMic():null;if(k==='notif')return hours(back);S.perm[k]=r;Save.put();if(back===2)return keep(parents);closeModal();if(!r&&cx)cx.say(t('pmDenied'));permDone&&permDone()}
+ openModal(`<canvas width="150" height="140" data-b="cheer:1.05"></canvas><h2>${hey(t(n+'Q'))}</h2><p>${t(n+'B')}</p>${btn('permYes',t(k==='notif'?'pmYesP':'pmYes'),'go',`data-v="${k}"`)}${btn('permNo',t('pmNo'),'alt big',`data-v="${k}"`)}`,'mid perm')})}
+async function permYes(k,back){/* רק תזכורות דורשות הורה. בנשיפה ובהטיה הטלפון עצמו מבקש אישור */if(k!=='notif'||back){const r=k==='tilt'?await Sense.askTilt():k==='mic'?await Sense.askMic():null;if(k==='notif')return hours(back);S.perm[k]=r;Save.put();if(back===2)return keep(parents);closeModal();if(!r&&cx)cx.say(t('pmDenied'));permDone&&permDone()}
  else gate('',()=>permYes(k,1))}
 function hours(back){openModal(head(t('pmHour'))+`<p>${t('pmNotifB')}</p><div class="seg hrs">${[16,17,18,19].map(h=>btn('hour',h+':00','',`data-v="${h}:${back}"`)).join('')}</div>`)}
 function setHour(v){const[h,b]=v.split(':').map(Number);window.__perm=(k,ok)=>{S.perm.notif=!!ok;S.perm.hour=h;Save.put();if(b===2)parents();else{closeModal();permDone&&permDone()}};try{window.ParkNative.notifOn(h)}catch(e){window.__perm('notif',false)}}
@@ -595,7 +607,7 @@ function daily(){if(modal||!S.age)return;if(S.gift!==today()){S.gift=today();S.c
 async function cakeBonus(s,c){await askPerm('mic');if(s.dead)return;const n=[3,4,5,6][clamp(S.age-6,0,3)];const cn=[...Array(n)].map((_,i)=>({x:200+(i-(n-1)/2)*(n>4?42:50),on:true,sm:0}));let done,left=n,hold=0,mic=false,lv=0;const fin=new Promise(r=>done=r);
  const want=Mus.want;if(Sense.ok('mic')){Mus.stop();Mus.want=null;mic=await Sense.openMic();if(s.dead){Sense.closeMic();return}}
  const by=()=>s.H*.74,out=i=>{const k=cn[i];if(!k||!k.on)return;k.on=false;k.sm=1.4;left--;Snd.noise(.25,.2,900,300);s.burst(k.x,by()-206,10,{c:['#fff','#e6e0ee'],gr:-80});c.say(left?t('cakeN',{n:left}):t('cakeEnd'));if(!left)s.after(900,done)};
- s.camTo=0;s.hand=null;s.dbg=()=>({mode:'cake',cn,y:by()-190,mic});s.up=s.move=()=>{};c.key=null;s.down=(x,y)=>{const i=cn.findIndex(k=>k.on&&Math.abs(k.x-x)<24&&Math.abs(y-(by()-180))<62);if(i>=0)out(i)};
+ s.camTo=0;s.hand=null;s.dbg=()=>({mode:'cake',cn,y:by()-190,mic});s.up=s.move=()=>{};c.key=k=>{if(k===' ')out(cn.findIndex(k=>k.on))};s.down=(x,y)=>{const i=cn.findIndex(k=>k.on&&Math.abs(k.x-x)<24&&Math.abs(y-(by()-180))<62);if(i>=0)out(i)};
  s.update=dt=>{lv=mic?Sense.blow():0;if(lv>.3){hold+=dt*(1+lv);if(hold>.38){hold=0;out(cn.findIndex(k=>k.on))}}else hold=Math.max(0,hold-dt);cn.forEach(k=>k.sm=Math.max(0,k.sm-dt))};
  s.draw=g=>{const H=s.H,F=TH(),b=by();g.fillStyle=lin(g,0,H,F.sky[0],F.sky[1]);g.fillRect(-10,-10,420,H+20);for(let i=0;i<14;i++)at(g,200,b-150,1,i*TAU/14+(still()?0:s.t*.08),()=>path(g,'M0 0-60-700H60Z','rgba(255,255,255,.16)'));garland(g,96,s.t);
   g.fillStyle=F.g[1];g.fillRect(-10,b+34,420,H);ell(g,200,b+40,178,26,'#fff7e6',INK);ell(g,200,b+34,150,18,'#ffe2ad',INK,2);
@@ -616,10 +628,10 @@ function hall(g,st,floor){const F=TH(),H=st.H;g.fillStyle=lin(g,0,H,F.sky[0],F.s
 function wood(g,x,y,w,h){box(g,x-12,y-8,w+24,h+24,18,'rgba(30,8,50,.35)');box(g,x-12,y-12,w+24,h+24,18,'#b0632f',INK,4);box(g,x-7,y-7,w+14,h+14,12,null,'#e0a05a',3)}
 function ball(g,x,y,r,c,o={}){ell(g,x,y+r*.18,r,r,'rgba(30,8,50,.35)');ell(g,x,y,r,r,c,INK,Math.max(2,r*.13));ell(g,x,y,r*.74,r*.74,null,'rgba(255,255,255,.35)',Math.max(1.5,r*.09));ell(g,x-r*.35,y-r*.5,r*.28,r*.15,'rgba(255,255,255,.75)',null,0,-.6);if(o.face!==0)eyes(g,x,y-r*.08,r*.23,o.look||0,o.blink);if(o.crown)at(g,x,y-r*.72,r/30,0,()=>path(g,'M-18 6-21-13-9-3 0-17 9-3 21-13 18 6Z','#ffc933',INK,3))}
 const glow=(g,x,y,r,T)=>ell(g,x,y,r+Math.sin(T*6)*2,r+Math.sin(T*6)*2,'rgba(255,240,130,.55)','#ffc933',3);
-const turnTag=(g,st,me,y)=>{const s=me?({f:'תורך! געי',m:'תורך! גע',n:'תורך!'})[S.form]+(S.form==='n'?'':' בכלי שזוהר'):'פומפי חושב...';box(g,80,y,240,36,18,me?'#fff7e6':'rgba(58,22,80,.75)',INK);txt(g,s,200,y+19,18,me?INK:'#fff')};
+const turnTag=(g,st,me,y)=>{const s=me?({f:PC?'תורך! לחצי על':'תורך! געי ב',m:PC?'תורך! לחץ על':'תורך! גע ב',n:'תורך!'})[S.form]+(S.form==='n'?'':PC?' הכלי שזוהר':'כלי שזוהר'):'פומפי חושב...';box(g,80,y,240,36,18,me?'#fff7e6':'rgba(58,22,80,.75)',INK);txt(g,s,200,y+19,18,me?INK:'#fff')};
 
 /* ---------- מגדל הקוביות: קוביות נופלות ---------- */
-CL.blocks={name:'מגדל הקוביות',c:'#a57be0',how:['קוביות יורדות מלמעלה.','ממלאים שורה שלמה, והיא נעלמת.','מזיזים ומסובבים עם הכפתורים.'],
+CL.blocks={name:'מגדל הקוביות',c:'#a57be0',how:['קוביות יורדות מלמעלה.','ממלאים שורה שלמה, והיא נעלמת.',PC?'חיצים מזיזים ומסובבים, ומקש הרווח מפיל.':'מזיזים ומסובבים עם הכפתורים.'],
  icon:g=>{[[-20,14,'#ff5a3c'],[4,14,'#ff5a3c'],[4,-10,'#ff5a3c'],[-20,-10,'#ffc933'],[-8,-34,'#13a3ad']].forEach(([x,y,c])=>box(g,x,y,24,24,6,c,INK))},
  play:(st,cx)=>new Promise(end=>{const W=8,R_=13,lv=LV('blocks'),goal=3+Math.min(3,lv),C=['#ff5a3c','#ffc933','#13a3ad','#a57be0','#7cc152','#ff8fbf','#4fa3f5'];
   const P=[[[0,0]],[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[1,0],[2,0]]].slice(0,lv<1?4:lv<2?6:8);
@@ -640,7 +652,7 @@ CL.blocks={name:'מגדל הקוביות',c:'#a57be0',how:['קוביות יור�
    bt().forEach(b=>at(g,b.x,b.y,press===b.k?.92:1,0,()=>{ell(g,0,5,38,38,INK);ell(g,0,0,38,38,b.k==='d'?'#ff5a3c':b.k==='t'?'#ffc933':'#fff',INK,4);const D={l:'M8-14-10 0 8 14',r:'M-8-14 10 0-8 14',d:'M0-14V12M-11 2 0 13 11 2',t:'M13-3A14 14 0 1 0 10 10M13-15V-3H1'}[b.k];path(g,D,null,b.k==='d'?'#fff':INK,6)}))}})};
 
 /* ---------- טניס מול פומפי ---------- */
-CL.tennis={name:'טניס עם פומפי',c:'#7cc152',how:['גוררים את האצבע, והמחבט זז אחריה.','מחזירים את הכדור לפומפי.','מי שמגיע ראשון למספר הנקודות מנצח.'],
+CL.tennis={name:'טניס עם פומפי',c:'#7cc152',how:[PC?'מזיזים את העכבר, והמחבט זז אחריו. אפשר גם עם החיצים.':'גוררים את האצבע, והמחבט זז אחריה.','מחזירים את הכדור לפומפי.','מי שמגיע ראשון למספר הנקודות מנצח.'],
  icon:g=>{at(g,-8,2,1,-.5,()=>{box(g,-5,12,10,30,4,'#8a4b2a',INK);ell(g,0,-8,20,25,'#fff',INK,5);[-8,0,8].forEach(i=>{line(g,i,-28,i,12,'#c9b7d6',1.5);line(g,-16,i-8,16,i-8,'#c9b7d6',1.5)})});ell(g,24,-22,11,11,'#d9f24a',INK)},
  play:(st,cx)=>new Promise(end=>{const lv=LV('tennis'),need=lv<1?3:lv<3?4:5,hw=[52,46,41,37,33,30][lv];let px=200,ax=200,b=null,sc=[0,0],wait=1,over=false,rally=0,swP=0,swA=0;const top=()=>st.H*.25,bot=()=>st.H*.8;
   const sx=(x,y)=>{const k=(y-top())/(bot()-top());return 200+(x-200)*(.62+.38*k)},sz=y=>.62+.38*(y-top())/(bot()-top());
@@ -692,7 +704,7 @@ const BG={cp:s=>({p:[...s.p],bar:[...s.bar],off:[...s.off]}),ix:s=>s>0?0:1,
  pip(q,s){let n=q.bar[BG.ix(s)]*25;for(let i=1;i<25;i++)if(q.p[i]*s>0)n+=Math.abs(q.p[i])*(s>0?i:25-i);return n},
  val(q){let v=BG.pip(q,1)-BG.pip(q,-1)+q.off[1]*6;for(let i=1;i<25;i++){if(q.p[i]===-1)v-=4;if(q.p[i]<-1)v+=3}return v},
  best(q,dice){let b=[-1e9,[]];const rec=(x,ds,seq)=>{let any=false;[...new Set(ds)].forEach(d=>BG.mv(x,-1,d).forEach(m=>{any=true;const r=[...ds];r.splice(r.indexOf(d),1);const mm={...m,d};rec(BG.go(x,-1,mm),r,[...seq,mm])}));if(!any||!ds.length){const v=BG.val(x)+seq.length*50;if(v>b[0])b=[v,seq]}};if(dice.length<=2)rec(q,dice,[]);else{let x=q;const s=[];for(const d of dice){const M=BG.mv(x,-1,d);if(!M.length)break;const m=M.map(m=>({...m,d})).sort((a,b)=>BG.val(BG.go(x,-1,b))-BG.val(BG.go(x,-1,a)))[0];x=BG.go(x,-1,m);s.push(m)}return s}return b[1]}};
-CL.backgammon={name:'שש בש',c:'#ffc933',how:()=>[S.age<=8?'משחק קצר, עם 8 כלים לכל אחד.':'משחק מלא, עם 15 כלים לכל אחד.','מטילים קוביות, ונוגעים בכלי שזוהר כדי להזיז אותו.','מביאים את כל הכלים הביתה, ואז מוציאים אותם. מי שמסיים ראשון מנצח.'],
+CL.backgammon={name:'שש בש',c:'#ffc933',how:()=>[S.age<=8?'משחק קצר, עם 8 כלים לכל אחד.':'משחק מלא, עם 15 כלים לכל אחד.',PC?'מטילים קוביות, ולוחצים על הכלי שזוהר כדי להזיז אותו.':'מטילים קוביות, ונוגעים בכלי שזוהר כדי להזיז אותו.','מביאים את כל הכלים הביתה, ואז מוציאים אותם. מי שמסיים ראשון מנצח.'],
  icon:g=>{box(g,-34,-30,68,60,5,'#b0632f',INK);for(let i=0;i<5;i++){path(g,`M${-30+i*12}-26h12l-6 24Z`,i%2?'#ffe9c4':'#c8424f');path(g,`M${-30+i*12} 26h12l-6-24Z`,i%2?'#c8424f':'#ffe9c4')}at(g,8,6,1,.3,()=>{box(g,-13,-13,26,26,6,'#fff',INK);[[-6,-6],[6,6],[0,0],[6,-6],[-6,6]].forEach(p=>ell(g,...p,2.6,2.6,INK))})},
  play:async(st,cx)=>{const lv=LV('backgammon'),sh=S.age<=8;let q={p:Array(25).fill(0),bar:[0,0],off:[0,0]};const N=sh?8:15;(sh?[[24,1],[13,2],[8,2],[6,3]]:[[24,2],[13,5],[8,3],[6,5]]).forEach(([i,n])=>{q.p[i]+=n;q.p[25-i]-=n});let dice=[],used=[],mine=false,roll=0,an=null,sel=null,res=null,rolling=null;
   const G=()=>{const h=Math.min(430,st.H-300);return{x:18,y:Math.max(142,(st.H-h)/2-30),h,w:28.6}},X=i=>{const g=G(),c=i<=12?12-i:i-13;return g.x+c*g.w+(c>5?20:0)+14.3};
@@ -709,7 +721,7 @@ CL.backgammon={name:'שש בש',c:'#ffc933',how:()=>[S.age<=8?'משחק קצר, 
   const throwD=async()=>{for(let i=0;i<7;i++){rolling=[R(1,6),R(1,6)];Snd.click();await st.wait(70)}const a=R(1,6),b=R(1,6);rolling=null;dice=a===b?[a,a,a,a]:[a,b];used=dice.map(n=>({n,on:true}));if(a===b)cx.say(`דאבל ${a}! ארבעה צעדים`)};
   st.down=(x,y)=>{if(!mine||an||rolling)return;if(roll){roll=0;res();return}const O=opts();if(!O.length)return;const o=G();
    if(sel!=null){const m=O.filter(m=>m.f===sel).find(m=>{const[a,b]=m.t?pos(m.t,Math.max(0,q.p[m.t]),6):offP(1);return m.t?Math.abs(a-x)<20&&(m.t<=12)===(y>o.y+o.h/2):Math.hypot(a-x,b-y)<56});if(m){sel=null;const f=res;f(m);return}}
-   const c=O.map(m=>{const n=m.f==='b'?0:q.p[m.f]-1,[a,b]=m.f==='b'?barP(1,0):[X(m.f),y];return{m,d:m.f==='b'?Math.hypot(a-x,b-y):(m.f<=12)===(y>o.y+o.h/2)?Math.abs(a-x):999}}).sort((a,b)=>a.d-b.d)[0];if(c.d>30){sel=null;return}const mine0=O.filter(m=>m.f===c.m.f),ts=new Set(mine0.map(m=>m.t));Snd.tap();if(ts.size===1){sel=null;const f=res;f(mine0.sort((a,b)=>a.d-b.d)[0])}else{sel=c.m.f;cx.say('נוגעים במקום הזוהר שאליו רוצים להגיע')}};
+   const c=O.map(m=>{const n=m.f==='b'?0:q.p[m.f]-1,[a,b]=m.f==='b'?barP(1,0):[X(m.f),y];return{m,d:m.f==='b'?Math.hypot(a-x,b-y):(m.f<=12)===(y>o.y+o.h/2)?Math.abs(a-x):999}}).sort((a,b)=>a.d-b.d)[0];if(c.d>30){sel=null;return}const mine0=O.filter(m=>m.f===c.m.f),ts=new Set(mine0.map(m=>m.t));Snd.tap();if(ts.size===1){sel=null;const f=res;f(mine0.sort((a,b)=>a.d-b.d)[0])}else{sel=c.m.f;cx.say(PC?'לוחצים על המקום הזוהר שאליו רוצים להגיע':'נוגעים במקום הזוהר שאליו רוצים להגיע')}};
   st.auto=()=>{if(!mine||an||rolling||!res)return;if(roll){roll=0;res()}else{const O=opts();if(O.length)res(pick(O))}};
   for(let n=0;n<400;n++){mine=true;roll=1;used=[];dice=[];sel=null;await new Promise(r=>res=r);res=null;await throwD();while(dice.length){if(!opts().length){cx.say('אין מהלך אפשרי. התור עובר');await st.wait(1100);break}const m=await new Promise(r=>res=r);res=null;await go(1,m);if(q.off[0]===N)return'win'}
    dice=[];await st.wait(500);mine=false;used=[];await st.wait(500);await throwD();await st.wait(500);const seq=Math.random()<[.6,.35,.15,.05,0,0][lv]?null:BG.best(q,dice);if(seq)for(const m of seq){await go(-1,m);await st.wait(140)}else while(dice.length){const o=[];[...new Set(dice)].forEach(d=>BG.mv(q,-1,d).forEach(m=>o.push({...m,d})));if(!o.length)break;await go(-1,pick(o));await st.wait(140)}if(q.off[1]===N)return'lose';await st.wait(500)}return'draw'}};
@@ -739,12 +751,12 @@ CL.flags={name:'קרב הדגלים',c:'#4fa3f5',how:['לכל לוחם יש מס
 const F4={win(B,s){for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[a,b]of[[0,1],[1,0],[1,1],[1,-1]]){let k=0;while(k<4&&B[r+a*k]&&B[r+a*k][c+b*k]===s)k++;if(k===4)return[0,1,2,3].map(i=>[r+a*i,c+b*i])}return null},row(B,c){for(let r=5;r>=0;r--)if(!B[r][c])return r;return-1},
  val(B){let v=0;for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[a,b]of[[0,1],[1,0],[1,1],[1,-1]]){let p=0,e=0;for(let k=0;k<4;k++){const x=B[r+a*k]?.[c+b*k];if(x===undefined){p=e=1;break}if(x>0)p++;if(x<0)e++}if(!p)v-=[0,1,4,16,0][e];if(!e)v+=[0,1,4,18,0][p]}return v},
  best(B,s,d,a=-1e9,b=1e9){if(F4.win(B,-s))return[-s*(9e4+d),-1];const M=[3,2,4,1,5,0,6].filter(c=>!B[0][c]);if(!M.length)return[0,-1];if(!d)return[F4.val(B),-1];let bv=s>0?-1e9:1e9,bc=M[0];for(const c of M){const r=F4.row(B,c);B[r][c]=s;const v=F4.best(B,-s,d-1,a,b)[0];B[r][c]=0;if(s>0?v>bv:v<bv){bv=v;bc=c}if(s>0)a=Math.max(a,v);else b=Math.min(b,v);if(a>=b)break}return[bv,bc]}};
-CL.four={name:'ארבע בשורה',c:'#13a3ad',how:['נוגעים בעמודה, והכדור נופל פנימה.','מסדרים ארבעה כדורים ברצף: לרוחב, לגובה או באלכסון.','חוסמים את פומפי לפני שהוא מצליח!'],
+CL.four={name:'ארבע בשורה',c:'#13a3ad',how:[PC?'לוחצים על עמודה, והכדור נופל פנימה.':'נוגעים בעמודה, והכדור נופל פנימה.','מסדרים ארבעה כדורים ברצף: לרוחב, לגובה או באלכסון.','חוסמים את פומפי לפני שהוא מצליח!'],
  icon:g=>{box(g,-34,-28,68,56,10,'#4f8ff0',INK);[[-20,-13,'#ffc933'],[0,-13,'#fff'],[20,-13,'#ff5a3c'],[-20,13,'#ff5a3c'],[0,13,'#ff5a3c'],[20,13,'#ffc933']].forEach(([x,y,c])=>ell(g,x,y,8.5,8.5,c,INK,2.5))},
  play:async(st,cx)=>{const lv=LV('four'),B=[...Array(6)].map(()=>Array(7).fill(0));let mine=false,res=null,an=null,w=null,hov=-1;const G=()=>{const s=Math.min(51,(st.H-300)/6);return{s,x:200-3.5*s,y:Math.max(190,(st.H-6*s)/2)}};
   st.draw=g=>{hall(g,st);const{s,x,y}=G();if(mine&&!an)for(let c=0;c<7;c++)if(!B[0][c])path(g,`M${x+c*s+s/2-9} ${y-32+Math.sin(st.t*5)*3}h18l-9 13Z`,c===hov?'#ff5a3c':'#ffe25a',INK,2.5);if(an)ball(g,x+(an.c+.5)*s,an.y,s*.4,an.s>0?PCOL():ECOL);box(g,x-14,y+6*s+4,7*s+28,20,8,'#b0632f',INK);
    B.forEach((l,r)=>l.forEach((p,c)=>{if(p&&!(an&&an.r===r&&an.c===c))ball(g,x+(c+.5)*s,y+(r+.5)*s,s*.4,p>0?PCOL():ECOL,{look:p>0?.3:-.3})}));g.save();g.beginPath();g.rect(x-10,y-8,7*s+20,6*s+14);for(let r=0;r<6;r++)for(let c=0;c<7;c++){g.moveTo(x+(c+.5)*s+s*.38,y+(r+.5)*s);g.arc(x+(c+.5)*s,y+(r+.5)*s,s*.38,0,TAU,true)}g.fillStyle=lin(g,y,y+6*s,'#5b9bff','#2f62c4');g.fill('evenodd');g.restore();box(g,x-10,y-8,7*s+20,6*s+14,12,null,INK,4);for(let r=0;r<6;r++)for(let c=0;c<7;c++)ell(g,x+(c+.5)*s,y+(r+.5)*s,s*.38,s*.38,null,INK,2.5);
-   if(w)w.forEach(([r,c])=>ell(g,x+(c+.5)*s,y+(r+.5)*s,s*.42+Math.sin(st.t*9)*3,s*.42+Math.sin(st.t*9)*3,null,'#ffe25a',6));const tg=mine?({f:'תורך! געי בעמודה',m:'תורך! גע בעמודה',n:'תורך! בוחרים עמודה'})[S.form]:'פומפי חושב...';box(g,80,y-100,240,36,18,mine?'#fff7e6':'rgba(58,22,80,.75)',INK);txt(g,tg,200,y-81,18,mine?INK:'#fff');buddy(g,48,y-58,.5,{t:st.t,mood:cx.mood(),look:.7})};
+   if(w)w.forEach(([r,c])=>ell(g,x+(c+.5)*s,y+(r+.5)*s,s*.42+Math.sin(st.t*9)*3,s*.42+Math.sin(st.t*9)*3,null,'#ffe25a',6));const tg=mine?({f:PC?'תורך! לחצי על עמודה':'תורך! געי בעמודה',m:PC?'תורך! לחץ על עמודה':'תורך! גע בעמודה',n:'תורך! בוחרים עמודה'})[S.form]:'פומפי חושב...';box(g,80,y-100,240,36,18,mine?'#fff7e6':'rgba(58,22,80,.75)',INK);txt(g,tg,200,y-81,18,mine?INK:'#fff');buddy(g,48,y-58,.5,{t:st.t,mood:cx.mood(),look:.7})};
   const drop=async(c,s)=>{const r=F4.row(B,c),q=G();B[r][c]=s;an={r,c,s,y:q.y-20};const to=q.y+(r+.5)*q.s,d=260+r*70;await st.anim(d,k=>{const z=k<.75?(k/.75)**2:1-Math.sin((k-.75)/.25*Math.PI)*.07;an.y=q.y-20+(to-q.y+20)*z});an=null;Snd.tone(200,.1,'triangle',.25,130);w=F4.win(B,s);return w?s:B[0].every(Boolean)?9:0};
   const col=x=>{const q=G();return clamp(Math.floor((x-q.x)/q.s),0,6)};st.move=x=>hov=col(x);st.down=x=>{if(!mine||an)return;const c=col(x);if(B[0][c]){cx.say('העמודה הזו מלאה');return}mine=false;res(c)};st.auto=()=>{if(mine)st.down(G().x+pick([0,1,2,3,4,5,6].filter(c=>!B[0][c]))*G().s+9)};
   for(;;){mine=true;let e=await drop(await new Promise(r=>res=r),1);if(e){await st.wait(1200);return e===1?'win':'draw'}await st.wait(450);const c=Math.random()<[.5,.28,.1,.04,0,0][lv]?pick([0,1,2,3,4,5,6].filter(c=>!B[0][c])):F4.best(B,-1,[1,2,3,4,5,6][lv])[1];e=await drop(c,-1);if(e){await st.wait(1200);return e===-1?'lose':'draw'}}}};
@@ -764,7 +776,7 @@ CL.memory={name:'זוגות נעלמים',c:'#ff8fbf',how:()=>['הופכים ש�
    else{box(g,-w/2,-h/2,w,h,14,d.ok?'#d9f7d0':'#fff',INK,4);if(d.x[0]==='•'){const n=+d.x.slice(1);for(let i=0;i<n;i++)ell(g,((i%3)-1)*w*.24,(Math.floor(i/3)-(Math.ceil(n/3)-1)/2)*w*.24,w*.085,w*.085,['#ff5a3c','#13a3ad','#a57be0'][i%3],INK,2)}else if(d.x.includes('/')){const[a,b]=d.x.split('/');ltr(g,a,0,-h*.16,w*.34,INK);line(g,-w*.24,1,w*.24,1,INK,4);ltr(g,b,0,h*.19,w*.34,INK)}else ltr(g,d.x,0,2,d.x.length>4?w*.27:w*.42,INK)}g.restore()})}})};
 
 /* ---------- נחש המספרים ---------- */
-CL.snake={name:'נחש המספרים',c:'#7cc152',how:()=>['נוגעים במסך, והנחש פונה לכיוון האצבע.',S.age<=6?'אוכלים את המספרים לפי הסדר: 1, 2, 3...':S.age<=7?'סופרים בקפיצות שוות, ואוכלים לפי הסדר.':'אוכלים את הכפולות לפי הסדר.',S.age<=9?'הקירות לא מסוכנים: יוצאים מצד אחד ונכנסים מהשני.':'נזהרים לא להיתקע בקיר ובזנב.'],
+CL.snake={name:'נחש המספרים',c:'#7cc152',how:()=>[PC?'מכוונים את הנחש עם החיצים, או בלחיצה בעכבר.':'נוגעים במסך, והנחש פונה לכיוון האצבע.',S.age<=6?'אוכלים את המספרים לפי הסדר: 1, 2, 3...':S.age<=7?'סופרים בקפיצות שוות, ואוכלים לפי הסדר.':'אוכלים את הכפולות לפי הסדר.',S.age<=9?'הקירות לא מסוכנים: יוצאים מצד אחד ונכנסים מהשני.':'נזהרים לא להיתקע בקיר ובזנב.'],
  icon:g=>{path(g,'M-30 20Q-30-4-10 0T8-6 26-22',null,INK,20);path(g,'M-30 20Q-30-4-10 0T8-6 26-22',null,'#7cc152',14);ell(g,25,-22,12,11,'#7cc152',INK);eyes(g,25,-25,4);ell(g,-4,24,8,8,'#ff5a3c',INK)},
  play:(st,cx)=>new Promise(end=>{const lv=LV('snake'),k=S.age<=6?1:S.age===7?pick([2,10]):S.age===8?pick([4,5]):S.age===9?pick([3,6]):S.age===10?pick([6,7]):pick([7,8,9]),goal=8,wrap=S.age<=9,C=11;let Rr=14,sn=[[5,7],[4,7],[3,7]],d=[1,0],nd=[1,0],tm=0,nx=1,food=[],over=false,life=3;const G=()=>{const s=34;Rr=Math.max(9,Math.floor((st.H-250)/s));return{s,x:200-C*s/2,y:150}};G();
   const free=()=>{for(let i=0;i<300;i++){const p=[R(0,C-1),R(0,Rr-1)];if(!sn.some(q=>q+''===p+'')&&!food.some(f=>f.p+''===p+'')&&Math.abs(p[0]-sn[0][0])+Math.abs(p[1]-sn[0][1])>2)return p}return[0,0]},put=()=>{food=[];const v=k*nx,w=new Set;food.push({p:free(),v});for(let i=0;i<50&&w.size<(lv<1?1:2);i++){const z=k===1?v+R(1,4):v+pick([-2,-1,1,2,k+1]);if(z>0&&z!==v&&!w.has(z)&&(k===1||z%k))w.add(z)}w.forEach(z=>food.push({p:free(),v:z}))};put();
@@ -971,10 +983,10 @@ PLAY.ninja=async(st,cx)=>{
   buddy(g,mode==='cut'?60:70,H-18,.72,{t:st.t,mood:cx.mood(),look:.5,hat:S.hat||'band'});petDraw(g,340,H-20,.85,st.t)};
  st.dbg=()=>({mode,fs,rule,busy,mix});
  const n=cx.level<3?1:2;for(let i=0;i<n;i++){need=cx.level<3?3:4;if(cx.level===1)st.hand=()=>{const f=cut?null:fs.find(q=>q.ok&&!q.gold&&q.y<st.H-60);return f&&[f.x-30+((st.t*1.3)%1)*60,f.y+42]};rule=cx.rule();cut=0;goldDone=false;wrong=0;fs=[];halves=[];busy=false;lastOk=0;spawn=.6;cx.count(0,need);cx.say(t('nCut'),1);await new Promise(r=>done=r);cx.ruleDone(rule,wrong);rule=null;fs=[];await st.wait(700)}
- cx.banner('');st.hand=null;mode='mix';Sense.shake=0;cx.say(t(Sense.ok('tilt')?'shake':'nBlend'),1);await new Promise(r=>done=r);Snd.ok();await st.wait(300);await st.anim(700,k=>glass=k);st.burst(200,st.H*.5,30,{k:'star'});stuck=await cx.sticker(t('nPick'));cx.say(t('nReady'));Snd.win();st.burst(200,st.H*.5,30);await st.wait(1300)};
+ cx.banner('');st.hand=null;mode='mix';Sense.shake=0;cx.key=k=>{if(k===' ')shk=.6};cx.say(t(Sense.ok('tilt')?'shake':'nBlend'),1);await new Promise(r=>done=r);Snd.ok();await st.wait(300);await st.anim(700,k=>glass=k);st.burst(200,st.H*.5,30,{k:'star'});stuck=await cx.sticker(t('nPick'));cx.say(t('nReady'));Snd.win();st.burst(200,st.H*.5,30);await st.wait(1300)};
 
 /* ===== מסכים ===== */
-const APPV=8,NOTES="שם חדש: פארק המספרים של פומפי! והמשחק מגיע גם למחשב";
+const APPV=9,NOTES="מכבים את הנרות בלי לקרוא להורה, ובמחשב משחקים בנוחות עם עכבר ומקלדת";
 const app=$('#app');let st=null,cx=null,sessionSec=0,modal=null;
 const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
 const ICON={back:'<path d="M9 5l7 7-7 7M16 12H4"/>',bag:'<path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/>',book:'<path d="M5 4h13v16H7a2 2 0 0 1-2-2zM5 17h13M12 8l1 2 2 .3-1.500 1.500.4 2.200L12 13l-1.900 1 .4-2.200L9 10.300l2-.3z"/>',cog:'<circle cx="12" cy="12" r="3.500"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.600 5.600l2.200 2.200m8.400 8.400 2.200 2.200m0-12.800-2.200 2.200m-8.400 8.400-2.200 2.200"/>',ear:'<path d="M4 10v4h4l5 4V6L8 10zM16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>',lock:'<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',up:'<path d="M12 19V6M6 11l6-6 6 6"/>',down:'<path d="M12 5v13M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',new:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'};
@@ -1153,7 +1165,7 @@ const redo=f=>{const y=modal?.querySelector('.card').scrollTop||0;map();f();moda
 const keep=f=>{const y=modal?.querySelector('.card').scrollTop||0;f();modal.querySelector('.card').scrollTop=y};
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b&&!b.disabled&&b.dataset.a!=='x'){Snd.tap();act(b.dataset.a,b.dataset.v,b)}else if(e.target.classList?.contains('veil')&&!e.target.querySelector('.lesson'))dismiss()});
 document.addEventListener('input',e=>{if(e.target.id!=='nm')return;S.name=cleanName(e.target.value);if(S.age)Save.put();const h=$('#mapT');if(h){h.innerHTML=mapTitle();h.className=S.name.length>8?'long':''}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')window.parkBack();else if(cx&&cx.key)cx.key(e.key)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')window.parkBack();else if(cx&&cx.key&&!modal&&!document.querySelector('.sheet')){/* רווח וחיצים שייכים למשחק ולא לכפתור שבפוקוס */if(/^(Arrow|\s)/.test(e.key))e.preventDefault();cx.key(e.key)}});
 /* כפתור חזור של אנדרואיד: מחזיר true אם טופל */
 window.parkBack=()=>{if(modal){dismiss();return true}const tb=document.querySelector('.topb button');if(tb){tb.click();return true}if(app.className==='s-play'){map();return true}return false};
 setInterval(()=>{if(document.hidden||app.className!=='s-play')return;sessionSec++;const d=today();S.time[d]=(S.time[d]||0)+1;if(sessionSec%10===0)Save.put()},1000);
