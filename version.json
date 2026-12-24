@@ -1,11 +1,11 @@
 {
- "html": 5,
+ "html": 6,
  "apk": 3,
  "minApk": 1,
  "name": "1.2",
- "notes": "8 משחקים של פעם, הסבר לפני כל שלב, התאמה אישית ופומפי שמדבר אליך בשם",
- "htmlSha": "bee1812fbb064c94a22396839dd414dd8748b428787f4b15f42403281a970930",
- "apkSha": "bf6aa9c5b73c5e000a518a10e0c753e666ab76d59a490cbfe8f4ea28efa325a3",
- "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/d0521d0bbb2950a0d1612e8c345875ba9028f11c/index.html",
- "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/d0521d0bbb2950a0d1612e8c345875ba9028f11c/park.apk"
+ "notes": "כל הרמות נבנו מחדש לפי כיתה, על בסיס תוכנית משרד החינוך. נוסף כפתור חזרה בכל מסך",
+ "htmlSha": "340131e0e7320b3ce58676873267a2c0abed49475a9f598b716787bbfd2f85b0",
+ "apkSha": "a2075268595a58ed5f764424f6dc68a8b0f788c032a0540a1168a0179f3aac64",
+ "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/a6a7fb92b2e48e3d0bbc5989872727bdf71ad205/index.html",
+ "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/a6a7fb92b2e48e3d0bbc5989872727bdf71ad205/park.apk"
 }
