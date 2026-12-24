@@ -1,11 +1,11 @@
 {
- "html": 6,
+ "html": 7,
  "apk": 3,
  "minApk": 1,
  "name": "1.2",
- "notes": "כל הרמות נבנו מחדש לפי כיתה, על בסיס תוכנית משרד החינוך. נוסף כפתור חזרה בכל מסך",
- "htmlSha": "340131e0e7320b3ce58676873267a2c0abed49475a9f598b716787bbfd2f85b0",
- "apkSha": "a2075268595a58ed5f764424f6dc68a8b0f788c032a0540a1168a0179f3aac64",
- "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/a6a7fb92b2e48e3d0bbc5989872727bdf71ad205/index.html",
- "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/a6a7fb92b2e48e3d0bbc5989872727bdf71ad205/park.apk"
+ "notes": "צבעים חדשים: ירוק לבנים, כחול לניטרלי",
+ "htmlSha": "294617c514bf95770f808f2699cc6c5b7495eca9394bb3f6a86504ddb32e1ec1",
+ "apkSha": "6b4eb0feb78b4675d3259ad3e25b8d53897937ad8fcb2a5f1caec192c2aed63b",
+ "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/56bb8764dab4b214529de86ded6a643b8f9d4ddb/index.html",
+ "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/56bb8764dab4b214529de86ded6a643b8f9d4ddb/park.apk"
 }
