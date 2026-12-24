@@ -1,15 +1,15 @@
 {
- "html": 9,
+ "html": 10,
  "apk": 4,
  "minApk": 1,
  "name": "1.3",
- "notes": "מכבים את הנרות בלי לקרוא להורה, ובמחשב משחקים בנוחות עם עכבר ומקלדת",
+ "notes": "קרב הדגלים החדש: צבא מלא, דרגות, פצצות, מרגל ואגמים. מסדרים, מתקיפים ומגלים!",
  "win": 1,
  "minWin": 1,
- "htmlSha": "3f2f34babecfc822adf843ea483a23d8acbe7606b59898b91fcd8e6e89eb02e1",
- "apkSha": "85899b9668f2b5851b3bbe227432e0b2a42408924022e8e9ec99489379c6a72c",
- "winSha": "a8f46bb1c5031c1211f23f321b560551bf75192c99d54d852e28c6c344a20002",
- "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/e0e09e0845e2cbac8615a0e8662c1a12dc02c705/index.html",
- "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/e0e09e0845e2cbac8615a0e8662c1a12dc02c705/park.apk",
- "winUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/e0e09e0845e2cbac8615a0e8662c1a12dc02c705/FunPark-Setup.exe"
+ "htmlSha": "cd341149906ae90ce497a3c41f1fcd8c819c4255f83910286d3c3f9dadad2c58",
+ "apkSha": "a06ecec9181dfff4870ef70e5fad54397f5ef296b24409e54744b0d6987b6628",
+ "winSha": "a92a9fa9785c6b8f0b79b13979d3fe67f90fffbd007f4f499c1653d67a7e1c12",
+ "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/354c60ddb8864d77ca999d4634112015cd2aaf37/index.html",
+ "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/354c60ddb8864d77ca999d4634112015cd2aaf37/park.apk",
+ "winUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/354c60ddb8864d77ca999d4634112015cd2aaf37/FunPark-Setup.exe"
 }
