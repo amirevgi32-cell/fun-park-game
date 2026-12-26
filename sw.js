@@ -1,3 +1,3 @@
-const C='park-11';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['play.html','icon-192.png'])).then(()=>self.skipWaiting())));
+const C='park-12';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['play.html','icon-192.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('park-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.includes('/play.html'))return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put('play.html',k))}return r}).catch(()=>caches.match('play.html')))});
