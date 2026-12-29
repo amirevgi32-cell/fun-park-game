@@ -54,27 +54,30 @@ function sfx(t, v) {
     else seq([523, 784, 1047, 1568], 0.07, 'triangle', 0.4);
   }
 }
-/* מנגינה חדשה: עליזה, במז'ור */
-var BASS = [[48, 0, 55, 0, 52, 0, 55, 0], [53, 0, 57, 0, 60, 0, 57, 0], [45, 0, 52, 0, 48, 0, 52, 0], [43, 0, 50, 0, 47, 0, 50, 0]];
-var LEAD = [[76, 0, 79, 0, 84, 0, 79, 0], [81, 0, 0, 79, 77, 0, 0, 0], [76, 0, 72, 0, 76, 79, 0, 0], [74, 0, 0, 71, 67, 0, 0, 0],
-            [84, 0, 83, 84, 0, 79, 0, 76], [77, 79, 81, 0, 84, 0, 0, 0], [83, 0, 81, 0, 79, 0, 76, 0], [79, 0, 77, 74, 72, 0, 0, 0]];
-var beat = 0, nextT = 0;
-function hz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
-setInterval(function () {
-  if (!AC || AC.state !== 'running' || !save.snd || state === 'pause' || document.hidden) { nextT = 0; return; }
-  var bd = LEVELS[lvl].boss && state === 'play' ? 0.14 : 0.185;
-  if (nextT < AC.currentTime) nextT = AC.currentTime + 0.05;
-  while (nextT < AC.currentTime + 0.25) {
-    var b = beat % 8, bar = Math.floor(beat / 8);
-    var bn = BASS[bar % 4][b]; if (bn) tone('triangle', hz(bn), hz(bn), 0.24, 0.7, nextT, mus);
-    var n = LEAD[bar % 8][b];
-    if (n && bar % 16 >= 4) { tone('triangle', hz(n), hz(n), 0.3, 0.3, nextT, mus); tone('sine', hz(n + 12), hz(n + 12), 0.2, 0.1, nextT, mus); }
-    if (b % 4 === 0) tone('sine', 120, 45, 0.1, 0.8, nextT, mus);
-    if (b % 2 === 1) noise(0.03, 0.2, 6000, nextT, mus);
-    if (b === 4) noise(0.09, 0.4, 1800, nextT, mus);
-    beat++; nextT += bd;
+/* מוזיקה: במסך הפתיחה השיר של גידי עם המילים, ובשלבים הקלטה עליזה. הקבצים בתיקיית music */
+var MU = null, muK = '', muHush = false;
+function music() {
+  var home = state === 'title' || state === 'levels' || state === 'end', k = !save.snd || muHush ? '' : home ? 'song' : LEVELS[lvl].boss ? 'boss' : 'cave';
+  if (k !== muK) {
+    muK = k;
+    if (!k) { if (MU) MU.pause(); return; }
+    if (!MU) { MU = new Audio(); MU.loop = true; }
+    if (MU.name !== k) { MU.name = k; MU.src = 'music/' + k + '.mp3'; }
+    playMu();
   }
-}, 80);
+  if (MU) { var v = home ? 0.6 : state === 'pause' || state === 'card' ? 0.16 : 0.34; if (Math.abs(MU.volume - v) > 0.01) MU.volume += Math.max(-0.03, Math.min(0.03, v - MU.volume)); }
+}
+function playMu() { if (MU && muK) { var q = MU.play(); if (q && q.catch) q.catch(function () {}); } }
+['pointerdown', 'touchend', 'keydown'].forEach(function (e) { window.addEventListener(e, function () { if (MU && muK && MU.paused) playMu(); }, true); });
+/* מילות השיר: השורה שמנגנת עכשיו, והמילה הנוכחית צבועה */
+function lyrics(y, size) {
+  if (!MU || muK !== 'song' || MU.paused) return;
+  var t = MU.currentTime + 0.06, i, a = null; for (i = 0; i < SONG.length; i++) if (t > SONG[i][0] - 1.1 && t < SONG[i][1] + 0.15) a = SONG[i];
+  if (!a) return;
+  X.font = '900 ' + Math.round(size) + 'px ' + FONT; var gap = size * 0.34, ws = a[2].map(function (w) { return X.measureText(w[0]).width; }), sum = ws.reduce(function (p, q) { return p + q; }, 0) + gap * (ws.length - 1);
+  var k = Math.min(1, W * 0.94 / sum), x = W / 2 + sum * k / 2;
+  a[2].forEach(function (w, n) { var now = t >= w[1] && (n + 1 === a[2].length || t < a[2][n + 1][1]); txt(w[0], x - ws[n] * k / 2, y - (now ? size * 0.12 : 0), size * k * (now ? 1.08 : 1), now ? '#ffe25a' : t >= w[1] ? '#9bf5d8' : '#ffffff', 'center', 0.24); x -= (ws[n] + gap) * k; });
+}
 
 /* ---------- pixel art ---------- */
 var CS = {};
@@ -254,7 +257,7 @@ function onEvents() {
       var v = { '1': 100, '2': 200, '3': 500, K: 1000, G: 250, J: 250, h: 0 }[e.v]; addScore(v);
       if (e.v === 'h') lives++;
       burst(e.x, e.y, ['#fff', '#ffe88a', '#7cc6ff'], 10, 1.6);
-      pops.push({ x: e.x, y: e.y, l: 45, s: e.v === 'h' ? '+חיים' : e.v === 'K' ? 'דינג דונג!' : e.v === 'G' ? 'מקל בועות!' : e.v === 'J' ? 'עננון!' : '+' + v });
+      pops.push({ x: e.x, y: e.y, l: 45, s: e.v === 'h' ? '+חַיִּים' : e.v === 'K' ? 'דִּינְג דּוֹנְג!' : e.v === 'G' ? 'מַקֵּל בּוּעוֹת!' : e.v === 'J' ? 'עֲנָנוֹן!' : '+' + v });
     } else if (e.t === 'kill') { addScore(300); bubs.push({ x: e.x, y: e.y, f: e.v, l: 110 }); burst(e.x, e.y, ['#fff', '#c9508f', '#ffd23e'], 16, 2.2); pops.push({ x: e.x, y: e.y, l: 45, s: '+300' }); shake = 5; }
     else if (e.t === 'ram') burst(e.x, e.y, ['#fff', '#d8ccbf'], 8, 1.4);
     else if (e.t === 'bossdie') { addScore(5000); bubs.push({ x: e.x, y: e.y, f: e.v, l: 170 }); for (var i = 0; i < 4; i++) burst(e.x, e.y, ['#fff', '#7fdca0', '#ffd23e', '#ff9ad0'], 30, 4); shake = 30; pops.push({ x: e.x, y: e.y, l: 80, s: '+5000' }); }
@@ -314,14 +317,14 @@ window.onBack = function () {
   if (state === 'play') go('pause'); else { store(); go('title'); }
   return 'ok';
 };
-window.onHide = function () { touches = {}; keys = {}; if (state === 'play') go('pause'); store(); if (AC) AC.suspend(); };
-window.onShow = function () { if (AC) AC.resume(); };
+window.onHide = function () { touches = {}; keys = {}; if (state === 'play') go('pause'); store(); if (AC) AC.suspend(); muHush = true; music(); };
+window.onShow = function () { if (AC) AC.resume(); muHush = false; };
 document.addEventListener('visibilitychange', function () { if (document.hidden) window.onHide(); else window.onShow(); });
 
 /* ---------- drawing ---------- */
 function txt(s, x, y, size, col, al, line) {
   X.font = '900 ' + Math.round(size) + 'px ' + FONT; X.textAlign = al || 'center'; X.textBaseline = 'middle';
-  X.direction = /[\u0590-\u05ff]/.test(s) ? 'rtl' : 'ltr';
+  X.direction = /[֐-׿]/.test(s) ? 'rtl' : 'ltr';
   if (line !== 0) { X.lineJoin = 'round'; X.lineWidth = size * (line || 0.2); X.strokeStyle = '#140d18'; X.strokeText(s, x, y); }
   X.fillStyle = col; X.fillText(s, x, y);
 }
@@ -410,7 +413,7 @@ function hud() {
   var fs = h * 0.56, x = 3 * u;
   X.drawImage(hero('i'), x, m - h * 0.42, h * 0.75, h * 0.84); txt('×' + lives, x + h * 0.85, m, fs, '#fff', 'left', 0);
   x += h * 2.3; icon('1', x, m, h * 0.7); txt(String(score), x + h * 0.85, m, fs, '#ffe07a', 'left', 0);
-  txt('שלב ' + (lvl + 1), W / 2, m, fs, '#fff', 'center', 0);
+  txt('שָׁלָב ' + (lvl + 1), W / 2, m, fs, '#fff', 'center', 0);
   var rx = W - 20 * u;
   X.globalAlpha = wd.p.key ? 1 : 0.25; icon('K', rx - h * 0.8, m, h * 0.8); X.globalAlpha = 1; rx -= h * 1.3;
   if (wd.p.gun) { icon('G', rx - h * 0.8, m, h * 0.72); rx -= h * 1.3; }
@@ -428,7 +431,7 @@ function controls(inp) {
   var bx = W - 10 * u; X.fillStyle = 'rgba(255,255,255,.9)'; X.fillRect(bx - 2.2 * u, 2.2 * u, 1.6 * u, 5 * u); X.fillRect(bx + 0.8 * u, 2.2 * u, 1.6 * u, 5 * u);
   btns.push({ x: W - 19 * u, y: 0, w: 19 * u, h: 14 * u, go: function () { go('pause'); } });
 }
-function sndBtn(cx, cy, w) { button(save.snd ? 'צליל: פועל' : 'צליל: כבוי', cx, cy, w, 11 * u, GY, function () { save.snd = !save.snd; if (bus) bus.gain.value = save.snd ? 0.5 : 0; store(); }); }
+function sndBtn(cx, cy, w) { button(save.snd ? 'צְלִיל: פּוֹעֵל' : 'צְלִיל: כָּבוּי', cx, cy, w, 11 * u, GY, function () { save.snd = !save.snd; if (bus) bus.gain.value = save.snd ? 0.5 : 0; store(); }); }
 
 var titleW = null;
 function drawTitle() {
@@ -441,26 +444,26 @@ function drawTitle() {
   put(foeSpr({ c: 'w', d: 1 }, tick), hx - 62, gy - 12); put(foeSpr({ c: 'b', d: 1 }, tick), hx - 96, gy - 40 + Math.sin(tick * 0.08) * 6);
   flush();
 }
-function logo(y, s) { txt('גידי הגדי', W / 2, y + s * 0.07, s, '#5a2fa8', 'center', 0.26); txt('גידי הגדי', W / 2, y, s, '#ffffff', 'center', 0); txt('והמערה הזוהרת', W / 2, y + s * 0.72, s * 0.36, '#9bf5d8', 'center', 0.2); }
+function logo(y, s) { txt('גִּידִי הַגְּדִי', W / 2, y + s * 0.07, s, '#5a2fa8', 'center', 0.26); txt('גִּידִי הַגְּדִי', W / 2, y, s, '#ffffff', 'center', 0); txt('וְהַמְּעָרָה הַזּוֹהֶרֶת', W / 2, y + s * 0.72, s * 0.36, '#9bf5d8', 'center', 0.2); }
 
 function frame() {
   btns = []; var inp = inputs(), cxm = W / 2, i;
   if (state === 'title') {
     drawTitle(); logo(17 * u, Math.min(21 * u, W * 0.13));
-    button(save.open > 1 ? 'המשך משלב ' + save.open : 'התחל לשחק', cxm, 45 * u, 66 * u, 14 * u, GR, function () { newGame(save.open - 1); });
-    button('בחירת שלב', cxm - 17.5 * u, 62 * u, 31 * u, 11 * u, BL, function () { go('levels'); }, 5 * u); sndBtnSmall(cxm + 17.5 * u, 62 * u);
-    if (save.best) txt('שיא: ' + save.best, W - 4 * u, 6 * u, 5 * u, '#fff', 'right');
+    button(save.open > 1 ? 'הֶמְשֵׁךְ מִשָּׁלָב ' + save.open : 'מַתְחִילִים לְשַׂחֵק', cxm, 45 * u, 66 * u, 14 * u, GR, function () { newGame(save.open - 1); });
+    button('בְּחִירַת שָׁלָב', cxm - 17.5 * u, 62 * u, 31 * u, 11 * u, BL, function () { go('levels'); }, 5 * u); sndBtnSmall(cxm + 17.5 * u, 62 * u); lyrics(95 * u, 7.2 * u);
+    if (save.best) txt('שִׂיא: ' + save.best, W - 4 * u, 6 * u, 5 * u, '#fff', 'right');
   } else if (state === 'levels') {
-    drawTitle(); dim(0.6); txt('בחירת שלב', cxm, 13 * u, 9 * u, '#ffc93a');
+    drawTitle(); dim(0.6); txt('בְּחִירַת שָׁלָב', cxm, 13 * u, 9 * u, '#ffc93a');
     for (i = 0; i < LEVELS.length; i++) (function (n) {
       var ok = n < save.open, x = cxm + (1.5 - n % 4) * 34 * u, y = (37 + Math.floor(n / 4) * 25) * u;
       button(String(n + 1), x, y, 30 * u, 19 * u, ok ? [OR, GR, BL, RD][n % 4] : GY, function () { if (ok) newGame(n); }, 10 * u);
       if (!ok) { X.fillStyle = 'rgba(20,12,30,.6)'; rr(x - 15 * u, y - 9.5 * u, 30 * u, 20 * u, 2 * u); X.fill(); }
     })(i);
-    button('חזרה', cxm, 86 * u, 34 * u, 11 * u, GY, function () { go('title'); });
+    button('חֲזָרָה', cxm, 86 * u, 34 * u, 11 * u, GY, function () { go('title'); });
   } else if (state === 'end') {
-    drawTitle(); dim(0.45); txt('ניצחתם!', cxm, 20 * u, 17 * u, '#ffc93a'); txt('מלך הצפרדעים החזיר את הפעמון, וגידי חזר לעדר', cxm, 38 * u, 6 * u, '#fff'); txt('ניקוד: ' + score, cxm, 50 * u, 8 * u, '#7ce0ff');
-    button('למסך הראשי', cxm, 66 * u, 50 * u, 13 * u, GR, function () { store(); go('title'); });
+    drawTitle(); dim(0.45); txt('נִיצַּחְתֶּם!', cxm, 20 * u, 17 * u, '#ffc93a'); txt('מֶלֶךְ הַצְּפַרְדְּעִים הֶחֱזִיר אֶת הַפַּעֲמוֹן, וְגִידִי חָזַר לָעֵדֶר', cxm, 38 * u, 6 * u, '#fff'); txt('נִיקּוּד: ' + score, cxm, 50 * u, 8 * u, '#7ce0ff');
+    button('לַמָּסָךְ הָרָאשִׁי', cxm, 66 * u, 50 * u, 13 * u, GR, function () { store(); go('title'); });
   } else {
     drawWorld(); flush();
     X.save();
@@ -468,24 +471,24 @@ function frame() {
     X.restore(); hud();
     if (state === 'play') controls(inp);
     else if (state === 'card') {
-      dim(0.72); txt('שלב ' + (lvl + 1), cxm, 27 * u, 9 * u, '#7ce0ff'); txt(LEVELS[lvl].name, cxm, 43 * u, 14 * u, '#ffc93a');
-      txt(LEVELS[lvl].tip, cxm, 61 * u, Math.min(5.6 * u, W / 28), '#fff'); if (stT % 60 < 42) txt('געו במסך כדי להתחיל', cxm, 78 * u, 6 * u, '#a5ec6a');
+      dim(0.72); txt('שָׁלָב ' + (lvl + 1), cxm, 27 * u, 9 * u, '#7ce0ff'); txt(LEVELS[lvl].name, cxm, 43 * u, 14 * u, '#ffc93a');
+      txt(LEVELS[lvl].tip, cxm, 61 * u, Math.min(5.6 * u, W / 28), '#fff'); if (stT % 60 < 42) txt('גְּעוּ בַּמָּסָךְ כְּדֵי לְהַתְחִיל', cxm, 78 * u, 6 * u, '#a5ec6a');
     } else if (state === 'pause') {
-      dim(0.7); txt('הפסקה', cxm, 17 * u, 12 * u, '#ffc93a');
-      button('המשך', cxm, 36 * u, 56 * u, 12 * u, GR, function () { go('play'); }); button('התחלת השלב מחדש', cxm, 52 * u, 56 * u, 12 * u, OR, function () { loadLevel(lvl); }, 5.2 * u);
-      sndBtn(cxm, 68 * u, 56 * u); button('למסך הראשי', cxm, 84 * u, 56 * u, 11 * u, RD, function () { store(); go('title'); });
+      dim(0.7); txt('הַפְסָקָה', cxm, 17 * u, 12 * u, '#ffc93a');
+      button('הֶמְשֵׁךְ', cxm, 36 * u, 56 * u, 12 * u, GR, function () { go('play'); }); button('הַתְחָלַת הַשָּׁלָב מֵחָדָשׁ', cxm, 52 * u, 56 * u, 12 * u, OR, function () { loadLevel(lvl); }, 5.2 * u);
+      sndBtn(cxm, 68 * u, 56 * u); button('לַמָּסָךְ הָרָאשִׁי', cxm, 84 * u, 56 * u, 11 * u, RD, function () { store(); go('title'); });
     } else if (state === 'won' && stT > 30) {
-      dim(0.55); txt('כל הכבוד!', cxm, 36 * u, 15 * u, '#ffc93a'); txt('ניקוד: ' + score, cxm, 55 * u, 8 * u, '#fff'); if (stT > 50) txt('געו במסך כדי להמשיך', cxm, 74 * u, 6 * u, '#a5ec6a');
+      dim(0.55); txt('כָּל הַכָּבוֹד!', cxm, 36 * u, 15 * u, '#ffc93a'); txt('נִיקּוּד: ' + score, cxm, 55 * u, 8 * u, '#fff'); if (stT > 50) txt('גְּעוּ בַּמָּסָךְ כְּדֵי לְהַמְשִׁיךְ', cxm, 74 * u, 6 * u, '#a5ec6a');
     } else if (state === 'over') {
-      dim(0.72); txt('המשחק נגמר', cxm, 24 * u, 14 * u, '#ff6a5a'); txt('ניקוד: ' + score, cxm, 42 * u, 8 * u, '#fff');
-      button('לנסות שוב את השלב', cxm, 60 * u, 60 * u, 13 * u, GR, function () { newGame(lvl); }, 5.6 * u); button('למסך הראשי', cxm, 78 * u, 60 * u, 12 * u, GY, function () { go('title'); });
+      dim(0.72); txt('הַמִּשְׂחָק נִגְמַר', cxm, 24 * u, 14 * u, '#ff6a5a'); txt('נִיקּוּד: ' + score, cxm, 42 * u, 8 * u, '#fff');
+      button('לְנַסּוֹת שׁוּב אֶת הַשָּׁלָב', cxm, 60 * u, 60 * u, 13 * u, GR, function () { newGame(lvl); }, 5.6 * u); button('לַמָּסָךְ הָרָאשִׁי', cxm, 78 * u, 60 * u, 12 * u, GY, function () { go('title'); });
     }
   }
 }
-function sndBtnSmall(cx, cy) { button(save.snd ? 'צליל: פועל' : 'צליל: כבוי', cx, cy, 31 * u, 11 * u, GY, function () { save.snd = !save.snd; if (bus) bus.gain.value = save.snd ? 0.5 : 0; store(); }, 5 * u); }
+function sndBtnSmall(cx, cy) { button(save.snd ? 'צְלִיל: פּוֹעֵל' : 'צְלִיל: כָּבוּי', cx, cy, 31 * u, 11 * u, GY, function () { save.snd = !save.snd; if (bus) bus.gain.value = save.snd ? 0.5 : 0; store(); }, 5 * u); }
 
 function update() {
-  tick++; stT++;
+  tick++; stT++; music();
   if (state === 'pause') return;
   if (state === 'play') { wd.step(inputs()); onEvents(); }
   if (state !== 'title' && state !== 'levels' && state !== 'end') { titleW = null;

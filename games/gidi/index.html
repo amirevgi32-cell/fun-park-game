@@ -2,8 +2,8 @@
 <html lang="he"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>גידי הגדי והמערה הזוהרת</title>
-<style>html,body{margin:0;height:100%;background:#0c0614;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}canvas{display:block;width:100vw;height:100vh}</style>
+<style>@font-face{font-family:Fredoka;font-weight:900;src:url(fonts/fredoka-hebrew-700.woff2);unicode-range:U+0590-05FF}@font-face{font-family:Fredoka;font-weight:900;src:url(fonts/fredoka-latin-700.woff2);unicode-range:U+0-FF,U+2000-206F}html,body{margin:0;height:100%;background:#0c0614;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}canvas{display:block;width:100vw;height:100vh}</style>
 </head><body><script>/* באפליקציות הטלפון קובץ שמע נטען שלם לזיכרון, כדי שמוזיקה תנוגן ותחזור על עצמה בלי בקשות חלקיות */
 (()=>{let p='';try{p=JSON.parse(parent.ParkNative.info()).platform}catch(e){}if(p!=='android'&&p!=='ios')return;const D=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src'),N=window.Audio;window.Audio=function(u){const a=new N(),pl=a.play.bind(a),pa=a.pause.bind(a);let want=false,cur='',ok=false;const go=()=>{if(want&&ok)return pl().catch(()=>{})};
 Object.defineProperty(a,'src',{get:()=>cur,set(v){cur=v;ok=false;pa();fetch(v).then(r=>r.blob()).then(b=>{if(cur!==v)return;const o=D.get.call(a);D.set.call(a,URL.createObjectURL(b));if(o&&o.startsWith('blob:'))URL.revokeObjectURL(o);ok=true;go()}).catch(()=>{})}});a.play=()=>{want=true;return Promise.resolve(go())};a.pause=()=>{want=false;pa()};addEventListener('pointerdown',()=>{if(want&&ok&&a.paused&&!a.ended)go()},true);if(u)a.src=u;return a}})();
-</script><canvas id="c"></canvas><script src="core.js"></script><script src="game.js"></script></body></html>
+</script><canvas id="c"></canvas><script>document.fonts&&document.fonts.load('900 20px Fredoka','אA')</script><script src="core.js"></script><script src="song.js"></script><script src="game.js"></script></body></html>
