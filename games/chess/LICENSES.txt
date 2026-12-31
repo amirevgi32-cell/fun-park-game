@@ -1,0 +1,17 @@
+קרב המלכים / Battle of Kings - third-party components
+
+MUSIC - all CC0 1.0 Universal (public domain dedication), no attribution required
+  aria, var13, var1, lose : J.S. Bach, Goldberg Variations BWV 988 (Aria, Var. 13, 1, 25), Kimiko Ishizaka, Open Goldberg Variations (2012)
+  northur, win            : "Northur", "Fanfare X" by Alexander Nakarada, FreePD.com
+  rulers                  : "Rulers of Our Lands" by Rafael Krux, FreePD.com
+  wonder                  : "Infinite Wonder" by Kevin MacLeod, FreePD.com
+  Obtained from https://github.com/SoundSafari/CC0-1.0-Music ; re-encoded and level-matched.
+  Sound effects are synthesized by the game itself.
+
+STOCKFISH.JS 19 (file sf.js) - GNU GPL v3, full text in GPL-3.0.txt
+  (c) 2026 Chess.com, LLC and the Stockfish developers. Used unmodified, as a separate UCI engine process (web worker).
+  Complete source: https://github.com/nmrugg/stockfish.js/tree/v19.0.2
+
+three.js - MIT, (c) three.js authors
+chess.js - BSD-2-Clause, (c) Jeff Hlywa
+Bellefair, Heebo fonts - SIL Open Font License 1.1
