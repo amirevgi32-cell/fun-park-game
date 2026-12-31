@@ -12,3 +12,7 @@
 
     for g in gidi geut crown gomi chess; do test -f games/$g/index.html || echo "חסר $g"; done
     grep -q 'id="big-chess"' index.html && grep -q 'id="big-gomi"' index.html && grep -q "chess:{" play.html && grep -q "gomi:{" play.html && echo תקין
+
+## גומי לכוכבים: שכבת הגרפיקה
+
+מגרסה 29, `games/gomi/index.html` והבלוק `id="big-gomi"` כוללים שכבת גרפיקה (מזוהה לפי המילה `hdPatch`) שנבנית בשיחה "פארק משחקים לילדים". העלאה של גומי בלי השכבה מחזירה את הגרפיקה הישנה, ולכן את גומי מעדכנים מהשיחה הזו.
