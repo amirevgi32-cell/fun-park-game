@@ -1,15 +1,15 @@
 {
- "html": 27,
+ "html": 28,
  "apk": 10,
  "minApk": 1,
  "name": "1.9",
  "notes": "גּוּמִי לַכּוֹכָבִים: הִיגּוּי חָדָשׁ וְקַל, וְהַמַּנְגִּינוֹת הַמְּקוֹרִיּוֹת חָזְרוּ. וְגַם קְרַב הַמְּלָכִים, שַׁחְמָט תְּלַת מֵמַדִּי!",
  "win": 4,
  "minWin": 1,
- "htmlSha": "a9949cc0ba64ca2f440cf4ff61c8801f19d1c92330db91c8eb95cefffe826dbd",
+ "htmlSha": "da9c837052cc8625ef30ed89de172b57339bfbb9a3fc98893b7bcb03a2b53143",
  "apkSha": "182f4d6f696b7a464676d56f02e8c08ab9aa4c958558bc66b83f41ef1532e1ba",
  "winSha": "3fb2adb99431766e4d99336b6fc80963aca129a81e9fce94544a80e4a64b9699",
- "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/1033de1ab62525beb1cfb61951dd6b6f48e695ed/index.html",
+ "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/3417e72fdb321f37c0efe225bd081fd52fbe34f7/index.html",
  "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/5672612382b9a115ff438e07b24ab86cc9c0fd25/park.apk",
  "winUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/5672612382b9a115ff438e07b24ab86cc9c0fd25/FunPark-Setup.exe"
 }
