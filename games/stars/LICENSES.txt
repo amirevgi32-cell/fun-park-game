@@ -1,0 +1,7 @@
+MUSIC - all CC0 1.0 (public domain dedication), by Komiku:
+  menu.mp3  Space Bicycle
+  a.mp3     Cat Race Challenge
+  b.mp3     Poupi Great Adventures : The Arcade Game
+  Obtained from https://github.com/SoundSafari/CC0-1.0-Music ; re-encoded and level-matched.
+
+3D: three.js (MIT). Font: Fredoka (OFL). Tracks, names and art are original to this park.

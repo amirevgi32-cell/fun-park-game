@@ -3,7 +3,7 @@
 כמה צ'אטים מעלים למאגר הזה במקביל, ולחלקם יש עותק מקור משלהם. כדי שמשחק לא יימחק:
 
 1. `git fetch && git merge --ff-only origin/main` לפני בנייה, ושוב לפני push. לא לדחוף בכוח (`--force`).
-2. המשחקים הגדולים בפארק, לא למחוק אף תיקייה מהם: `gidi`, `geut`, `crown`, `gomi`, `chess`, `hoops`, `storm`.
+2. המשחקים הגדולים בפארק, לא למחוק אף תיקייה מהם: `gidi`, `geut`, `crown`, `gomi`, `chess`, `hoops`, `storm`, `stars`.
    **הוסרו לבקשת המשתמש ב-1.1.2027, לא להחזיר:** `dunes`, `neon`, `deep`, `phoenix`, `isles`, `glass`, `liquid`, `horizon`, `fractal` (נשארו בהיסטוריה, למשל ב-b248820).
 3. שני משחקים ארוזים גם בתוך `index.html`, כדי שיעבדו באפליקציות שכבר הותקנו: `<script type="text/plain" id="big-gomi">` ו-`id="big-chess"`. אחרי בנייה מהמקור מעתיקים את שני הבלוקים מ-`index.html` שב-`origin/main`.
 4. ב-`index.html` וב-`play.html` חייבים להישאר `gomi` ו-`chess` בתוך `BIG`, `BIGI` ו-`bigIds`.
@@ -11,7 +11,7 @@
 
 בדיקה לפני push:
 
-    for g in gidi geut crown gomi chess hoops storm; do test -f games/$g/index.html || echo "חסר $g"; done
+    for g in gidi geut crown gomi chess hoops storm stars; do test -f games/$g/index.html || echo "חסר $g"; done
     grep -q 'id="big-chess"' index.html && grep -q 'id="big-gomi"' index.html && grep -q "chess:{" play.html && grep -q "gomi:{" play.html && echo תקין
 
 ## גומי לכוכבים: שכבת הגרפיקה
@@ -32,3 +32,11 @@
 `games/gidi/v3d.js` מצייר את העולם ב-three.js, והמשחק ארוז גם בתוך `index.html` בבלוק `id="big-gidi" data-gz="1"`. נבנה בשיחה "פארק משחקים לילדים". העלאה בלי `v3d.js` מחזירה את הגרפיקה הישנה.
 
     test -f games/gidi/v3d.js && grep -q 'id="big-gidi"' index.html && echo תקין
+
+## דרך הכוכבים (`stars`, מגרסה 41)
+
+חללית על מסלולים בין כוכבים, באותו סגנון גרפי של גידי. נבנה בשיחה "פארק משחקים לילדים", ולכן מעדכנים מהשיחה הזו. ארוז גם בתוך `index.html` בבלוק `id="big-stars" data-gz="1"`, כולל גופן ומוזיקה, כי באפליקציות ישנות אין לו תיקייה. נשאר ב-`BIG`, `BIGI` ו-`bigIds`.
+
+בפרקט 27 נוספו בגרסה 41 תנועה חלקה, זיכרון ללחיצות (`hpBuf`), קליעה סלחנית יותר וכפתור לרוחב (`l:1` ב-`BIG`).
+
+    test -f games/stars/v3d.js && grep -q 'id="big-stars"' index.html && grep -q "stars:{" play.html && grep -q hpBuf games/hoops/index.html && echo תקין
