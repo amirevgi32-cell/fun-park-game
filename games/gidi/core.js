@@ -17,7 +17,7 @@ var LEVELS = [
 '#      =====        ===     =====',
 '#   1          1           1        1',
 '#  ===        ###         ###      ===',
-'# P                ^^^               D',
+'# P                 ^^               D',
 '########################################'] },
 { name: 'שְׁבִיל הַחֶלְזוֹנוֹת', theme: 0, w: 46, tip: 'נְגִיחָה מְגַלְגֶּלֶת חֶלְזוֹנוֹת! עַל צֶמַח מְטַפֵּס מַחֲזִיקִים קְפִיצָה', map: [
 '##############################################',
@@ -30,8 +30,8 @@ var LEVELS = [
 '#   ===             =====      H  ===',
 '#          2     w    1                    1',
 '#        ###########      ###            ###',
-'# P   ^        1    f        w     ^^      D',
-'##############################~~~#############'] },
+'# P   ^        1        f    w     ^       D',
+'###############################~~#############'] },
 { name: 'גַּן הַפְּרָחִים הַתְּלוּיִים', theme: 1, w: 52, tip: 'מְצָאתֶם מַקֵּל בּוּעוֹת? מַכְנִיסִים יְצוּרִים לְבוּעָה', map: [
 '####################################################',
 '#',
@@ -44,7 +44,7 @@ var LEVELS = [
 '#                      1               s         H',
 '#      G      ###    #####      ###          ##  H',
 '# P   ===  ^        w    1  f          w ^  D  #K #',
-'#################~~~##############~~~###############'] },
+'##################~~###############~~###############'] },
 { name: 'מַגְלֵשַׁת הַכְּפוֹר', theme: 3, w: 54, tip: 'עֲנָנוֹן: בָּאֲוִויר, לַחֲצוּ שׁוּב עַל קְפִיצָה וְהַחְזִיקוּ', map: [
 '######################################################',
 '#            #                                #',
@@ -57,7 +57,7 @@ var LEVELS = [
 '#    ===         #               #            #',
 '#  J         #   #   1   1   1   #            #',
 '# ===   P    #   #               #     w   3       D',
-'##############~~~#~~~~~~~~~~~~~~~#~~~#################'] },
+'###############~~#~~~~~~~~~~~~~~~##~~#################'] },
 { name: 'בִּיצַּת הַצְּפַרְדְּעִים', theme: 2, w: 56, tip: 'הַצְּפַרְדְּעִים מַשְׁפְּרִיצוֹת. חַכּוּ לָרֶגַע הַנָּכוֹן', map: [
 '########################################################',
 '#                                                      ',
@@ -70,7 +70,7 @@ var LEVELS = [
 '# ===                                             H   ',
 '#        1    G    1        1         ===    1    H   ',
 '# P   ^      ===       w   ===  w  ^       w     m    D',
-'##################~~~##################~~~##############'] },
+'###################~~###################~~##############'] },
 { name: 'לַיְלָה שֶׁל גַּחְלִילִיּוֹת', theme: 4, w: 56, dark: 1, tip: 'חָשׁוּךְ כָּאן. הַגַּחְלִילִית שֶׁל גִּידִי מְאִירָה אֶת הַדֶּרֶךְ', map: [
 '########################################################',
 '#                 #                        #',
@@ -83,7 +83,7 @@ var LEVELS = [
 '# H  1    G    1  #   H 1     1    H   1 #    1',
 '#   ===  ===  === #  ###     ###   H     #   ====',
 '# P          D    #     w    ^     H w ^ #        w  K',
-'##################~~~###########~~~##########~~~########'] },
+'###################~~############~~###########~~########'] },
 { name: 'נְהַר הַזּוֹהַר', theme: 5, w: 64, tip: 'הָעֲנָנוֹן נָח כְּשֶׁעוֹמְדִים עַל הַקַּרְקַע', map: [
 '################################################################',
 '#',
@@ -152,8 +152,10 @@ function World(n) {
 World.prototype = {
   spawn: function () {
     var o = this.p;
-    this.p = { x: this.start.x, y: this.start.y, vx: 0, vy: 0, w: 10, h: 14, ground: false, coy: 0, buf: 0,
-      face: 1, climb: false, pj: true, rise: false, jetOn: false, fuel: 100, cd: 0, inv: 90, ram: 0, rc: 0, pf: true,
+    /* אחרי פסילה חוזרים למקום הבטוח האחרון, לא לתחילת השלב */
+    var s0 = this.safe || this.start;
+    this.p = { x: s0.x, y: s0.y, vx: 0, vy: 0, w: 10, h: 14, ground: false, coy: 0, buf: 0,
+      face: 1, climb: false, pj: true, rise: false, jetOn: false, fuel: 100, cd: 0, inv: this.safe ? 150 : 90, ram: 0, rc: 0, pf: true,
       key: o.key, gun: o.gun, jet: o.jet, dead: false, won: false, walk: 0 };
     this.shots = [];
   },
@@ -161,6 +163,14 @@ World.prototype = {
     if (x < 0 || x >= this.w || y < 0) return '#';
     if (y >= ROWS) return ' ';
     return this.g[y][x];
+  },
+  /* מקום בטוח: קרקע יציבה, בלי סכנה בשני משבצות ובלי יצור קרוב */
+  calm: function (p) {
+    var x = Math.floor((p.x + 5) / T), y = Math.floor((p.y + 7) / T), i, j, k;
+    for (i = x - 2; i <= x + 2; i++) for (j = y; j <= y + 1; j++) { k = this.tile(i, j); if (k === '^' || k === 'f' || k === '~') return false; }
+    k = this.tile(x, y + 1); if (k !== '#' && k !== '=') return false;
+    for (i = 0; i < this.foes.length; i++) { k = this.foes[i]; if (k.on && Math.abs(k.x + k.w / 2 - p.x - 5) < 52 && Math.abs(k.y + k.h / 2 - p.y - 7) < 40) return false; }
+    return true;
   },
   emit: function (t, x, y, v) { this.ev.push({ t: t, x: x, y: y, v: v }); },
   solidBox: function (x, y, w, h) {
@@ -171,15 +181,15 @@ World.prototype = {
   movePlayer: function (inp) {
     var p = this.p, jp = inp.j && !p.pj;
     p.pj = inp.j;
-    var dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), tv = dir * 1.55, a = p.ground ? 0.28 : 0.2, fp = inp.f && !p.pf;
+    var dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), tv = dir * (p.ground ? 1.55 : 1.7), a = p.ground ? 0.3 : 0.25, fp = inp.f && !p.pf;
     /* נגיחה: זינוק קצר קדימה */
     p.pf = inp.f; if (p.rc > 0) p.rc--;
     if (fp && !p.gun && p.ground && p.rc === 0) { p.ram = 15; p.rc = 34; this.emit('ram', p.x + 5, p.y + 12); }
     if (p.ram > 0) { p.ram--; tv = p.face * 3.3; a = 1.1; dir = 0; }
     if (dir) p.face = dir;
     if (p.vx < tv) p.vx = Math.min(tv, p.vx + a); else if (p.vx > tv) p.vx = Math.max(tv, p.vx - a);
-    if (jp) p.buf = 7; else if (p.buf > 0) p.buf--;
-    if (p.ground) p.coy = 6; else if (p.coy > 0) p.coy--;
+    if (jp) p.buf = 11; else if (p.buf > 0) p.buf--;
+    if (p.ground) p.coy = 10; else if (p.coy > 0) p.coy--;
     var cx = Math.floor((p.x + p.w / 2) / T);
     var vine = this.tile(cx, Math.floor((p.y + p.h - 3) / T)) === 'H' || this.tile(cx, Math.floor((p.y + 4) / T)) === 'H';
     var was = p.climb;
@@ -190,7 +200,7 @@ World.prototype = {
       p.climb = false;
       if (was && inp.j && !vine) { p.vy = -3.1; p.buf = 0; }
       if (p.buf > 0 && p.coy > 0) {
-        p.vy = -4.25; p.buf = 0; p.coy = 0; p.rise = true; p.ground = false;
+        p.vy = -4.5; p.buf = 0; p.coy = 0; p.rise = true; p.ground = false;
         this.emit('jump', p.x, p.y);
       } else if (jp && p.coy === 0 && p.jet && p.fuel > 5) { p.jetOn = true; p.buf = 0; }
       if (p.jetOn && inp.j && p.fuel > 0) {
@@ -233,9 +243,9 @@ World.prototype = {
     for (var ry = Math.floor(ay / T); ry <= Math.floor(by / T); ry++)
       for (var rx = Math.floor(ax / T); rx <= Math.floor(bx / T); rx++) {
         var k = this.tile(rx, ry), px = rx * T, py = ry * T;
-        if (k === '^' && by > py + 8 && bx > px + 2 && ax < px + 14) return true;
-        if (k === 'f' && by > py + 6 && bx > px + 4 && ax < px + 12) return true;
-        if (k === '~' && by > py + 5) return true;
+        if (k === '^' && by > py + 10 && bx > px + 5 && ax < px + 11) return true;
+        if (k === 'f' && by > py + 9 && bx > px + 5 && ax < px + 11) return true;
+        if (k === '~' && by > py + 8) return true;
       }
     return false;
   },
@@ -245,6 +255,7 @@ World.prototype = {
     if (p.dead || p.won) return;
     var die = this.movePlayer(inp);
     if (p.inv > 0) p.inv--;
+    if (!die && p.ground && this.t % 6 === 0 && this.calm(p)) this.safe = { x: p.x, y: p.y };
     /* pickups */
     for (i = 0; i < this.items.length; i++) {
       var it = this.items[i];

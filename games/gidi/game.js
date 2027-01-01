@@ -237,7 +237,7 @@ function backdrop(th, cx) {
 }
 
 /* ---------- state ---------- */
-var state = 'title', lvl = 0, wd = null, cam = 0, score = 0, lives = 4, fx = [], shake = 0, stT = 0, tick = 0, btns = [], pops = [];
+var state = 'title', lvl = 0, wd = null, cam = 0, score = 0, lives = 6, fx = [], shake = 0, stT = 0, tick = 0, btns = [], pops = [];
 function go(s) { state = s; stT = 0; }
 function loadLevel(n) {
   lvl = n; wd = new World(n); lev = on3() ? null : buildPlace(wd, TH[LEVELS[n].theme]); fx = []; pops = []; bubs = [];
@@ -249,7 +249,7 @@ function camGoal() {
   if (full + el + er <= vw) return (full - vw) / 2;
   return Math.max(-el, Math.min(full + er - vw, wd.p.x + 5 + wd.p.face * 24 - vw / 2));
 }
-function newGame(n) { score = 0; lives = 4; loadLevel(n); }
+function newGame(n) { score = 0; lives = 6; loadLevel(n); }
 function addScore(n) { score += n; if (score > save.best) save.best = score; }
 function burst(x, y, cols, n, sp) {
   for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, v = Math.random() * sp + 0.3; fx.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.6, g: 0.09, l: 20 + Math.random() * 20, c: cols[i % cols.length], s: Math.random() > 0.6 ? 2 : 1 }); }
