@@ -26,3 +26,9 @@
 
     for g in hoops storm; do test -f games/$g/index.html && grep -q "id=\"big-$g\"" index.html && grep -q "$g:{" play.html || echo "חסר $g"; done
     grep -q hpPatch games/hoops/index.html && echo תקין
+
+## גידי הגדי בתלת ממד (מגרסה 38)
+
+`games/gidi/v3d.js` מצייר את העולם ב-three.js, והמשחק ארוז גם בתוך `index.html` בבלוק `id="big-gidi" data-gz="1"`. נבנה בשיחה "פארק משחקים לילדים". העלאה בלי `v3d.js` מחזירה את הגרפיקה הישנה.
+
+    test -f games/gidi/v3d.js && grep -q 'id="big-gidi"' index.html && echo תקין

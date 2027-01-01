@@ -5,6 +5,10 @@ var dk = document.createElement('canvas'), DK = dk.getContext('2d');
 var W = 0, H = 0, S = 1, vw = 0, vh = 0, oy = 16, u = 1;
 var FONT = '"Fredoka","Noto Sans Hebrew","Rubik",sans-serif';
 
+/* ---------- תלת ממד: אם הדפדפן תומך, v3d.js מצייר את העולם והקובץ הזה מצייר רק כפתורים וטקסט ---------- */
+var G3 = false; try { G3 = !!window.V3 && V3.init(); } catch (e) { G3 = false; }
+function on3() { return G3 && V3.ok; }
+
 /* ---------- saved progress ---------- */
 var save = { open: 1, best: 0, snd: true };
 try { var j0 = JSON.parse(localStorage.getItem('gidi2') || 'null'); if (j0) for (var k0 in j0) save[k0] = j0[k0]; } catch (e) {}
@@ -236,7 +240,7 @@ function backdrop(th, cx) {
 var state = 'title', lvl = 0, wd = null, cam = 0, score = 0, lives = 4, fx = [], shake = 0, stT = 0, tick = 0, btns = [], pops = [];
 function go(s) { state = s; stT = 0; }
 function loadLevel(n) {
-  lvl = n; wd = new World(n); lev = buildPlace(wd, TH[LEVELS[n].theme]); fx = []; pops = []; bubs = [];
+  lvl = n; wd = new World(n); lev = on3() ? null : buildPlace(wd, TH[LEVELS[n].theme]); fx = []; pops = []; bubs = [];
   cam = camGoal(); go('card');
 }
 function camGoal() {
@@ -276,9 +280,9 @@ function inputs() {
   var o = { l: !!keys.ArrowLeft || !!keys.a, r: !!keys.ArrowRight || !!keys.d, j: !!keys[' '] || !!keys.ArrowUp || !!keys.w, f: !!keys.x || !!keys.Control || !!keys.f };
   for (var id in touches) {
     var t = touches[id]; if (t.ui) continue;
-    if (t.x < W * 0.45) { if (t.y > H * 0.3) { if (t.x < 34 * u) o.l = true; else o.r = true; } }
+    if (t.x < W * 0.45) { if (t.y > H * 0.3) { if (t.x < 37 * u) o.l = true; else o.r = true; } }
     else if (t.y > H * 0.2) {
-      if (wd && Math.hypot(t.x - (W - 47 * u), t.y - 83 * u) < 15 * u) o.f = true; else o.j = true;
+      if (wd && Math.hypot(t.x - (W - 54 * u), t.y - 84 * u) < 16 * u) o.f = true; else o.j = true;
     }
   }
   return o;
@@ -334,15 +338,18 @@ function button(s, cx, cy, w, h, col, fn, fs) {
   X.fillStyle = '#140d18'; rr(x - u * 0.7, y - u * 0.7, w + u * 1.4, h + u * 2.6, u * 2.4); X.fill();
   X.fillStyle = col[1]; rr(x, y, w, h + u * 1.2, u * 2); X.fill();
   X.fillStyle = col[0]; rr(x, y, w, h, u * 2); X.fill();
+  if (on3()) { var gr = X.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(255,255,255,.34)'); gr.addColorStop(0.48, 'rgba(255,255,255,.06)'); gr.addColorStop(0.52, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.16)'); X.fillStyle = gr; rr(x, y, w, h, u * 2); X.fill(); X.strokeStyle = 'rgba(255,255,255,.28)'; X.lineWidth = Math.max(1, u * 0.25); rr(x + u * 0.3, y + u * 0.3, w - u * 0.6, h - u * 0.6, u * 1.8); X.stroke(); }
   txt(s, cx, cy + h * 0.03, fs || h * 0.5, '#fff', 'center', 0.16);
   btns.push({ x: x, y: y, w: w, h: h, go: fn });
 }
 var GR = ['#2fa866', '#1c7146'], OR = ['#ef8a2c', '#ac5516'], BL = ['#3a6fd0', '#24478f'], GY = ['#5a5568', '#3a3648'], RD = ['#d0414b', '#8d2530'];
-function icon(c, x, y, size) { var s = item(c); X.imageSmoothingEnabled = false; var k = size / 14; X.drawImage(s, x, y - s.height * k / 2, s.width * k, s.height * k); }
+function icon(c, x, y, size) { if (on3()) { X.imageSmoothingEnabled = true; X.drawImage(V3.icon(c), x - size * 0.08, y - size * 0.58, size * 1.16, size * 1.16); return; } var s = item(c); X.imageSmoothingEnabled = false; var k = size / 14; X.drawImage(s, x, y - s.height * k / 2, s.width * k, s.height * k); }
 
 function bubble(x, y, r) { L.strokeStyle = '#e8fbff'; L.lineWidth = 1; L.fillStyle = 'rgba(160,230,255,.3)'; L.beginPath(); L.arc(x, y, r, 0, 7); L.fill(); L.stroke(); L.fillStyle = '#fff'; L.fillRect(x - Math.round(r * 0.5), y - Math.round(r * 0.5), 2, 1); L.fillStyle = 'rgba(255,150,220,.8)'; L.fillRect(x + Math.round(r * 0.4), y + Math.round(r * 0.3), 1, 2); }
 var bubs = [];
 function drawWorld() {
+  if (on3()) { X.clearRect(0, 0, W, H); V3.draw(wd, TH[LEVELS[lvl].theme], !!LEVELS[lvl].dark, { state: state, tick: tick, stT: stT, fx: fx, bubs: bubs, shake: shake }); return; }
+  if (!lev) lev = buildPlace(wd, TH[LEVELS[lvl].theme]);
   var w = wd, th = TH[LEVELS[lvl].theme], p = w.p, i, sx = shake > 0 ? Math.round((Math.random() - 0.5) * Math.min(6, shake)) : 0;
   var cx = Math.round(cam) + sx, ox = -cx, t = tick;
   backdrop(th, cx);
@@ -405,13 +412,13 @@ function drawWorld() {
     L.drawImage(dk, 0, 0);
   }
 }
-function flush() { X.imageSmoothingEnabled = false; X.drawImage(lo, 0, 0, vw * S, vh * S); }
+function flush() { if (on3()) return; X.imageSmoothingEnabled = false; X.drawImage(lo, 0, 0, vw * S, vh * S); }
 function dim(a) { X.fillStyle = 'rgba(12,6,20,' + a + ')'; X.fillRect(0, 0, W, H); }
 
 function hud() {
-  var h = Math.max(15 * S, 8 * u), m = h / 2; X.fillStyle = 'rgba(14,8,22,.82)'; X.fillRect(0, 0, W, h);
+  var h = Math.max(15 * S, 8 * u), m = h / 2; if (on3()) { var hg = X.createLinearGradient(0, 0, 0, h * 1.5); hg.addColorStop(0, 'rgba(14,8,22,.86)'); hg.addColorStop(1, 'rgba(14,8,22,0)'); X.fillStyle = hg; X.fillRect(0, 0, W, h * 1.5); } else { X.fillStyle = 'rgba(14,8,22,.82)'; X.fillRect(0, 0, W, h); }
   var fs = h * 0.56, x = 3 * u;
-  X.drawImage(hero('i'), x, m - h * 0.42, h * 0.75, h * 0.84); txt('×' + lives, x + h * 0.85, m, fs, '#fff', 'left', 0);
+  if (on3()) X.drawImage(V3.icon('hero'), x - h * 0.05, m - h * 0.45, h * 0.9, h * 0.9); else X.drawImage(hero('i'), x, m - h * 0.42, h * 0.75, h * 0.84); txt('×' + lives, x + h * 0.85, m, fs, '#fff', 'left', 0);
   x += h * 2.3; icon('1', x, m, h * 0.7); txt(String(score), x + h * 0.85, m, fs, '#ffe07a', 'left', 0);
   txt('שָׁלָב ' + (lvl + 1), W / 2, m, fs, '#fff', 'center', 0);
   var rx = W - 20 * u;
@@ -425,9 +432,9 @@ function arrow(cx, cy, r, ang) { X.save(); X.translate(cx, cy); X.rotate(ang); X
 function pad(cx, cy, r, on) { X.beginPath(); X.arc(cx, cy, r, 0, 7); X.fillStyle = on ? 'rgba(255,255,255,.38)' : 'rgba(20,12,30,.42)'; X.fill(); X.lineWidth = u * 0.7; X.strokeStyle = 'rgba(255,255,255,.55)'; X.stroke(); X.fillStyle = 'rgba(255,255,255,.9)'; }
 function controls(inp) {
   pad(19 * u, 82 * u, 13 * u, inp.l); arrow(18 * u, 82 * u, 5.5 * u, Math.PI);
-  pad(49 * u, 82 * u, 13 * u, inp.r); arrow(50 * u, 82 * u, 5.5 * u, 0);
+  pad(55 * u, 82 * u, 13 * u, inp.r); arrow(56 * u, 82 * u, 5.5 * u, 0);
   pad(W - 18 * u, 78 * u, 14 * u, inp.j); arrow(W - 18 * u, 77 * u, 6 * u, -Math.PI / 2);
-  pad(W - 47 * u, 83 * u, 11 * u, inp.f); if (wd.p.gun) icon('G', W - 53 * u, 83 * u, 11 * u); else { X.imageSmoothingEnabled = false; X.drawImage(hero('w1'), W - 53 * u, 77 * u, 12 * u, 13 * u); }
+  pad(W - 54 * u, 84 * u, 11 * u, inp.f); if (wd.p.gun) icon('G', W - 60 * u, 84 * u, 11 * u); else if (on3()) X.drawImage(V3.icon('ram'), W - 63 * u, 75 * u, 18 * u, 18 * u); else { X.imageSmoothingEnabled = false; X.drawImage(hero('w1'), W - 60 * u, 78 * u, 12 * u, 13 * u); }
   var bx = W - 10 * u; X.fillStyle = 'rgba(255,255,255,.9)'; X.fillRect(bx - 2.2 * u, 2.2 * u, 1.6 * u, 5 * u); X.fillRect(bx + 0.8 * u, 2.2 * u, 1.6 * u, 5 * u);
   btns.push({ x: W - 19 * u, y: 0, w: 19 * u, h: 14 * u, go: function () { go('pause'); } });
 }
@@ -435,6 +442,7 @@ function sndBtn(cx, cy, w) { button(save.snd ? 'צְלִיל: פּוֹעֵל' : 
 
 var titleW = null;
 function drawTitle() {
+  if (on3()) { X.clearRect(0, 0, W, H); V3.title(TH[0], tick); titleW = null; return; }
   if (!lev || state === 'title' && titleW !== 1) { lev = buildPlace(new World(0), TH[0]); titleW = 1; }
   var th = TH[0], gy = vh - 34, i; backdrop(th, tick * 0.5);
   for (var x = -(tick >> 1) % 16; x < vw; x += 16) { L.fillStyle = th.a; L.fillRect(x, gy, 16, 60); L.fillStyle = th.lo; L.fillRect(x + 4, gy + 9, 5, 2); L.fillRect(x + 11, gy + 17, 4, 2); L.fillStyle = th.hi; L.fillRect(x + 9, gy + 7, 3, 1); L.fillStyle = th.top; L.fillRect(x, gy, 16, 3); L.fillRect(x + 2, gy + 3, 2, 2); L.fillRect(x + 9, gy + 3, 3, 1); L.fillStyle = th.top2; L.fillRect(x, gy, 16, 1); }
@@ -467,7 +475,7 @@ function frame() {
   } else {
     drawWorld(); flush();
     X.save();
-    pops.forEach(function (p) { X.globalAlpha = Math.min(1, p.l / 15); txt(p.s, (p.x - cam) * S, (p.y + oy - 14 - (45 - p.l) * 0.4) * S, 9 * S, '#fff27a', 'center', 0.25); });
+    pops.forEach(function (p) { X.globalAlpha = Math.min(1, p.l / 15); var q = on3() ? V3.proj(p.x, p.y - 14 - (45 - p.l) * 0.4) : [(p.x - cam) * S / W, (p.y + oy - 14 - (45 - p.l) * 0.4) * S / H]; txt(p.s, q[0] * W, q[1] * H, on3() ? 6.4 * u : 9 * S, '#fff27a', 'center', 0.25); });
     X.restore(); hud();
     if (state === 'play') controls(inp);
     else if (state === 'card') {
