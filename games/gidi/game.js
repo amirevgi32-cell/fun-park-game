@@ -294,7 +294,7 @@ function nextLevel() { if (lvl + 1 < LEVELS.length) loadLevel(lvl + 1); else go(
 function pt(t) { var r = cv.getBoundingClientRect(); return { x: (t.clientX - r.left) * W / r.width, y: (t.clientY - r.top) * H / r.height }; }
 cv.addEventListener('touchstart', function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i], p = pt(t); p.ui = press(p.x, p.y); touches[t.identifier] = p; } }, { passive: false });
 cv.addEventListener('touchmove', function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i], o = touches[t.identifier]; if (o) { var p = pt(t); o.x = p.x; o.y = p.y; } } }, { passive: false });
-function tend(e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) delete touches[e.changedTouches[i].identifier]; }
+function tend(e) { (e.cancelable && e.preventDefault()); for (var i = 0; i < e.changedTouches.length; i++) delete touches[e.changedTouches[i].identifier]; }
 cv.addEventListener('touchend', tend, { passive: false }); cv.addEventListener('touchcancel', tend, { passive: false });
 cv.addEventListener('mousedown', function (e) { var p = pt(e); p.ui = press(p.x, p.y); touches.m = p; });
 cv.addEventListener('mousemove', function (e) { if (touches.m) { var p = pt(e); touches.m.x = p.x; touches.m.y = p.y; } });
