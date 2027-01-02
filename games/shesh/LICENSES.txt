@@ -1,0 +1,7 @@
+MUSIC - FreePD collection (CC0 / public domain):
+  menu.mp3  City Sunshine (Kevin MacLeod)
+  a.mp3     Be Chillin (Alexander Nakarada)
+  b.mp3     Kalimba Relaxation Music (Kevin MacLeod)
+  Re-encoded, looped and level-matched.
+
+3D: three.js (MIT). Font: Fredoka (OFL). Art, characters and stages are original to this park. Backgammon is a traditional game.

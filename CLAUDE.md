@@ -3,7 +3,7 @@
 כמה צ'אטים מעלים למאגר הזה במקביל, ולחלקם יש עותק מקור משלהם. כדי שמשחק לא יימחק:
 
 1. `git fetch && git merge --ff-only origin/main` לפני בנייה, ושוב לפני push. לא לדחוף בכוח (`--force`).
-2. המשחקים הגדולים בפארק, לא למחוק אף תיקייה מהם: `gidi`, `geut`, `crown`, `gomi`, `chess`, `hoops`, `storm`, `stars`, `cards`.
+2. המשחקים הגדולים בפארק, לא למחוק אף תיקייה מהם: `gidi`, `geut`, `crown`, `gomi`, `chess`, `hoops`, `storm`, `stars`, `cards`, `shesh`.
    **הוסרו לבקשת המשתמש ב-1.1.2027, לא להחזיר:** `dunes`, `neon`, `deep`, `phoenix`, `isles`, `glass`, `liquid`, `horizon`, `fractal` (נשארו בהיסטוריה, למשל ב-b248820).
 3. שני משחקים ארוזים גם בתוך `index.html`, כדי שיעבדו באפליקציות שכבר הותקנו: `<script type="text/plain" id="big-gomi">` ו-`id="big-chess"`. אחרי בנייה מהמקור מעתיקים את שני הבלוקים מ-`index.html` שב-`origin/main`.
 4. ב-`index.html` וב-`play.html` חייבים להישאר `gomi` ו-`chess` בתוך `BIG`, `BIGI` ו-`bigIds`.
@@ -11,7 +11,7 @@
 
 בדיקה לפני push:
 
-    for g in gidi geut crown gomi chess hoops storm stars cards; do test -f games/$g/index.html || echo "חסר $g"; done
+    for g in gidi geut crown gomi chess hoops storm stars cards shesh; do test -f games/$g/index.html || echo "חסר $g"; done
     grep -q 'id="big-chess"' index.html && grep -q 'id="big-gomi"' index.html && grep -q "chess:{" play.html && grep -q "gomi:{" play.html && echo תקין
 
 ## גומי לכוכבים: שכבת הגרפיקה
@@ -66,3 +66,9 @@
 בעקבות ביקורת של הורה: בחירת מדבקה ושאלה מילולית מגיעות רק אחת לכמה פעמים (`seldom`), ומגיל 9 עוד פחות. ההסבר לפני שלב חוזר רק בנושא חדש או אחרי טעות, ועד גיל 7 בכל שלב. לא להחזיר אותן לכל תרגיל.
 
     grep -q "seldom(" index.html && echo תקין
+
+## שש-בש (`shesh`, מגרסה 47)
+
+שש-בש בתלת ממד, עם מסע של 12 תחנות. נבנה בשיחה "פארק משחקים לילדים", ולכן מעדכנים מהשיחה הזו. ארוז גם בתוך `index.html` בבלוק `id="big-shesh" data-gz="1"`, ונשאר ב-`BIG`, `BIGI` ו-`bigIds`. המדור של המשחקים הגדולים במפה נקרא "משחק חופשי", לבקשת המשתמש.
+
+    test -f games/shesh/v3d.js && grep -q 'id="big-shesh"' index.html && grep -q "shesh:{" play.html && echo תקין
