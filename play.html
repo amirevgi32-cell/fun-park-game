@@ -113,7 +113,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const KEY='funpark.v1';
 const DEF=()=>({best:{},v:1,form:null,age:null,points:0,coins:0,streak:0,games:{},diff:{},run:{},retry:[],recent:[],exCount:0,
   topicsOff:[],stats:{},owned:[],hat:null,pet:null,fx:null,stickers:[],secretDay:'',secrets:[],time:{},
-  sound:true,music:true,theme:null,name:'',likes:[],perm:{},gift:'',clv:{},cld:{},lt:null,ltMin:30,ltV:0,code:null,base:1,placed:false,tama:null,ty:null,plan:0,themeV:0,calm:null,motion:null});
+  sound:true,music:true,theme:null,name:'',likes:[],perm:{},gift:'',clv:{},cld:{},lt:null,ltMin:30,ltV:0,qc:{},chs:{},les:{},code:null,base:1,placed:false,tama:null,ty:null,plan:0,themeV:0,calm:null,motion:null});
 let S=DEF();
 const Save={ok:true,
   load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1){S={...DEF(),...j};delete S.fl;delete S.flz;if(!S.cld||typeof S.cld!=='object')S.cld={}}}catch(e){this.ok=false}},
@@ -493,11 +493,17 @@ const mkP=(k,d,age)=>TOPICS[k].make(clamp(Math.max(d,fromOf(age,k)),1,5),age);
 /* שאלות של "כמה חסר" מגיעות רק אחרי שהצורה הרגילה מוכרת */
 function gen(game,age,d,topic){for(let i=0;i<60;i++){const k=topic||pick(easyFirst(activeTopics(game,age),d,age)),ex=build(game,k,mkP(k,d,age),d<=Math.max(age<=6?2:1,fromOf(age,k))?0:null,age);if(verify(ex)){ex.easy=d<2||(age<=6&&d<4);return ex}}throw Error('gen '+game+topic)}
 let lastTopic='';
+/* דברים שמפסיקים את המשחק מגיעים רק אחת לכמה פעמים. n פעמים לקטנים, m לגדולים */
+const seldom=(k,n,m)=>{const q=S.qc=S.qc||{};q[k]=(q[k]||0)+1;return(q[k]-1)%(S.age>=9?m:n)===0};
+/* רוב התרגילים קצרים, בלי סיפור. שאלה מילולית באה אחת לשלושה תרגילים, ומגיל 9 אחת לחמישה */
+const SHORT={add:1,sub:1,mul:1,div:1,big:1,seq:1,money:1,area:1,multi:1,dec:1,avg:1,ratio:1,neg:1,frac:1};
+function trim(ex){const p=ex.p;let x='';if(SHORT[ex.topic]&&/__/.test(ex.math))x=/= __$/.test(ex.math)?'כַּמָּה זֶה?':'אֵיזֶה מִסְפָּר חָסֵר?';else if(ex.form===0&&ex.topic==='pct')x=`כַּמָּה הֵם ${p.c}% מִתּוֹךְ ${p.W}?`;else if(ex.form===0&&ex.topic==='fracOf')x=`כַּמָּה הֵם ${fr(p.n,p.D)} מִתּוֹךְ ${p.D*p.u}?`;
+  if(!x||seldom('story',3,5))return personalize(ex);ex.text=x;ex.short=1;return ex}
 function nextEx(game,boost=0,topic){const d=clamp(dOf(game)+boost,1,5);S.exCount++;
   const i=S.retry.findIndex(r=>(!topic||r.topic===topic)&&r.age===S.age&&r.due<=S.exCount&&hasStory(game,r.topic)&&!S.topicsOff.includes(r.topic));
-  if(i>=0){const r=S.retry.splice(i,1)[0],ex=build(game,r.topic,r.p,1-r.form,S.age);if(verify(ex)){lastTopic=r.topic;return personalize(remember(ex))}}
+  if(i>=0){const r=S.retry.splice(i,1)[0],ex=build(game,r.topic,r.p,1-r.form,S.age);if(verify(ex)){lastTopic=r.topic;return trim(remember(ex))}}
   let ex;for(let j=0;j<30;j++){ex=gen(game,S.age,d,topic);if((j<20?!S.recent.includes(ex.sig):ex.sig!==S.recent[0])&&(topic||ex.topic!==lastTopic||easyFirst(activeTopics(game,S.age),d).length<2))break}
-  lastTopic=ex.topic;return personalize(remember(ex))}
+  lastTopic=ex.topic;return trim(remember(ex))}
 const remember=ex=>{S.recent=[ex.sig,...S.recent].slice(0,14);return ex};
 const showAns=ex=>ex.kind==='time'?hhmm(ex.ans):ex.kind==='dec'?dc(ex.ans):ex.kind==='coord'?`(${ex.ans[0]}, ${ex.ans[1]})`:ex.kind==='frac'?fr(ex.ans.n,ex.ans.d):num(ex.ans);
 function choices(ex,n=4){const out=[ex.ans],key=v=>JSON.stringify(v),add=v=>{if(out.length<n&&!same(ex,v)&&!out.some(o=>key(o)===key(v)))out.push(v)};
@@ -511,7 +517,7 @@ function record(game,topic,ok){Log.ans(topic,ok);
   let r=S.run[game]||0;r=ok?(r>0?r+1:1):(r<0?r-1:-1);const d=dOf(game);
   if(r>=3){S.diff[game]=Math.min(5,d+1);r=0}else if(r<=-2){S.diff[game]=Math.max(1,d-1);r=0}S.run[game]=r}
 function award(first){S.points+=10;let bonus=0;if(first){S.streak++;bonus={3:10,5:20,10:50}[S.streak]||(S.streak>10&&S.streak%10===0?50:0);S.points+=bonus}return bonus}
-const missed=ex=>{S.streak=0;if(!S.retry.some(r=>JSON.stringify(r.p)===JSON.stringify(ex.p)&&r.topic===ex.topic))S.retry.push({topic:ex.topic,p:ex.p,form:ex.form,age:S.age,due:S.exCount+2});S.retry=S.retry.slice(-12)};
+const missed=ex=>{S.streak=0;(S.les=S.les||{})[ex.topic]=0;if(!S.retry.some(r=>JSON.stringify(r.p)===JSON.stringify(ex.p)&&r.topic===ex.topic))S.retry.push({topic:ex.topic,p:ex.p,form:ex.form,age:S.age,due:S.exCount+2});S.retry=S.retry.slice(-12)};
 
 /* ===== כללי החיתוך של נינג'ת הפירות ===== */
 function evalTxt(s){s=s.replace(/−/g,'-').replace('°','');let m;if(m=s.match(/^(\d+)%$/))return m[1]/100;if(m=s.match(/^(\d+) ([+×÷-]) (\d+)$/)){const a=+m[1],b=+m[3];return{'+':a+b,'-':a-b,'×':a*b,'÷':a/b}[m[2]]}if(m=s.match(/^(\d+)\/(\d+)$/))return m[1]/m[2];return Number(s)}
@@ -2043,7 +2049,7 @@ function plotArt(g,w,h,id,lv){if(old())return plotArt2(g,w,h,id,lv);const[a,b,c]
 let plDone=null;
 /* חלון הפרק, לפני ההסבר והמשחק */
 function chapter(id,lv){return new Promise(res=>{const show=()=>{plDone=()=>{plDone=null;closeModal();res()};openModal(`<canvas class="plart" width="300" height="168" data-b="plot:${id}:${lv}"></canvas><h2>${LIST.find(x=>x[0]===id)[2]}</h2><p class="chap">${chapName(lv)}</p><p class="plot">${plotOf(id)[lv-1][0]}</p>${btn('plotGo',t('plInGo'),'go')}`,'mid lesson plotc')};
- if(!S.intro){S.intro=1;Save.put();plDone=show;openModal(`<canvas class="plart" width="300" height="168" data-b="plot:${id}:5"></canvas><h2>${t('plInT')}</h2><p class="plot">${t('plIn')}</p>${btn('plotGo',t('gotIt'),'go')}`,'mid lesson plotc')}else show()})}
+ if(!S.intro){S.intro=1;Save.put();plDone=show;openModal(`<canvas class="plart" width="300" height="168" data-b="plot:${id}:5"></canvas><h2>${t('plInT')}</h2><p class="plot">${t('plIn')}</p>${btn('plotGo',t('gotIt'),'go')}`,'mid lesson plotc')}else{/* כל פרק מסופר פעם אחת. לגדולים רק הפתיחה והסיום */const k=id+lv,C=S.chs=S.chs||{};if(C[k]||S.age>=9&&lv!==1&&lv!==5)return res();C[k]=1;Save.put();show()}})}
 const chapName=n=>n===6?t('gold'):n===5?t('finale'):t('level',{n});
 
 /* ===== העלילה לגיל 10 עד 12: תעלומת לילה עם תפנית. בלגן הוא לא הגנב ===== */
@@ -2334,7 +2340,7 @@ async function sharedRep(){const h=location.hash.slice(5);window.__ro=true;try{h
  const draw=async()=>{const P=await repPages(),b=$('#shp');if(b)b.innerHTML=repImgs(P)};let tm=0;$('#shn').addEventListener('input',e=>{S.name=cleanName(e.target.value);clearTimeout(tm);tm=setTimeout(draw,500)});await draw()}
 
 /* ===== מסכים ===== */
-const APPV=45,NOTES="מִשְׂחָק חָדָשׁ: שַׁרְשֶׁרֶת הַצְּבָעִים! מִשְׂחַק קְלָפִים תְּלַת־מְמַדִּי עִם מַסָּע שֶׁל שְׁתֵּים עֶשְׂרֵה תַּחֲנוֹת, וְגַם מְשַׂחֲקִים יַחַד. וְקוֹד הוֹרִים כָּל שְׁלוֹשִׁים דַּקּוֹת.";
+const APPV=46,NOTES="פָּחוֹת הַפְסָקוֹת, יוֹתֵר מִשְׂחָק: שְׁאֵלוֹת מִלּוּלִיּוֹת, מַדְבֵּקוֹת וְחַלּוֹנוֹת הֶסְבֵּר מַגִּיעִים רַק מִדֵּי פַּעַם.";
 const app=$('#app');let st=null,cx=null,sessionSec=0,modal=null;
 const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
 const ICON={full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',back:'<path d="M9 5l7 7-7 7M16 12H4"/>',bag:'<path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/>',book:'<path d="M5 4h13v16H7a2 2 0 0 1-2-2zM5 17h13M12 8l1 2 2 .3-1.500 1.500.4 2.200L12 13l-1.900 1 .4-2.200L9 10.300l2-.3z"/>',cog:'<circle cx="12" cy="12" r="3.500"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.600 5.600l2.200 2.200m8.400 8.400 2.200 2.200m0-12.800-2.200 2.200m-8.400 8.400-2.200 2.200"/>',ear:'<path d="M4 10v4h4l5 4V6L8 10zM16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>',lock:'<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',up:'<path d="M12 19V6M6 11l6-6 6 6"/>',down:'<path d="M12 5v13M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',new:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'};
@@ -2421,7 +2427,7 @@ function play(id,level){stopGame();closeModal();Mus.play(id);app.className='s-pl
   oops:()=>setMood('oops',900),coin(n){S.coins+=n;Snd.coin();setMood('cheer',1000);try{S.sound&&navigator.userActivation?.hasBeenActive&&navigator.vibrate&&navigator.vibrate(25)}catch(e){}},cheese(){S.points+=1;const p=$('#pts');if(p)p.textContent=S.points},
   secret(){if(S.secrets.includes(id))return false;S.secrets.push(id);const k=ST.find(x=>x.rare&&x.game===id);if(!S.stickers.includes(k.id))S.stickers.push(k.id);S.coins+=15;Save.put();Snd.win();cx.say(t('secret')+' '+k.name);return true},
   ask:()=>new Promise(res=>{const ex=nextEx(id,boost,run.topic);cx.like=ex.like;askSheet(ex,id,s,e=>{if(e===0)scored(true,id,ex.topic);else{errs+=e;scored(false,id,ex.topic)}res()},()=>setMood('oops',1500))}),
-  sticker:title=>new Promise(res=>{const pool=ST.filter(k=>k.game===id&&!k.rare),nw=shuffle(pool.filter(k=>!S.stickers.includes(k.id))),o=[...nw,...shuffle(pool.filter(k=>S.stickers.includes(k.id)))].slice(0,3);$('#toast')?.classList.remove('in');const L=$('#layer');L.innerHTML=`<div class="sheet pick"><p class="story">${title}</p><div class="opts">${o.map(k=>btn('x',sticker(k.id)+`<b>${k.name}</b>`,'',`data-v="${k.id}"`)).join('')}</div></div>`;
+  sticker:title=>new Promise(res=>{const pool=ST.filter(k=>k.game===id&&!k.rare),nw=shuffle(pool.filter(k=>!S.stickers.includes(k.id))),o=[...nw,...shuffle(pool.filter(k=>S.stickers.includes(k.id)))].slice(0,3);/* לבחור מדבקה שואלים רק מדי פעם. בשאר הפעמים מדבקה חדשה נכנסת לאוסף לבד */if(!seldom('stk',3,5)){const v=o[0].id;if(!S.stickers.includes(v))S.stickers.push(v);Save.put();return res(v)}$('#toast')?.classList.remove('in');const L=$('#layer');L.innerHTML=`<div class="sheet pick"><p class="story">${title}</p><div class="opts">${o.map(k=>btn('x',sticker(k.id)+`<b>${k.name}</b>`,'',`data-v="${k.id}"`)).join('')}</div></div>`;
     L.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;L.innerHTML='';if(!S.stickers.includes(v))S.stickers.push(v);Save.put();Snd.pop();res(v)})}),
   banner(h){const b=$('#banner');b.hidden=!h;b.innerHTML=h||''},
   lastRule:'',rule(){const d=clamp(dOf(id)+boost,1,5),r=genRule(S.age,d,'',run.topic);cx.lastRule=r.topic;cx.cur=r;return r},
@@ -2430,9 +2436,9 @@ function play(id,level){stopGame();closeModal();Mus.play(id);app.className='s-pl
   demo:r=>new Promise(res=>{const L=$('#layer');L.innerHTML=`<div class="sheet"><p class="story">${t('wrong2')}</p><div class="vis">${r.vis}</div><ol class="steps">${r.steps.map(x=>`<li>${rich(x)}</li>`).join('')}</ol><details class="ptip"><summary>${t('tipB')}</summary><p>${rich(TIPS[r.topic])}</p></details>${btn('x',t('gotIt'),'go')}</div>`;L.querySelector('.go').onclick=()=>{L.innerHTML='';Snd.tap();res()}}),
   ruleDone(r,w){errs+=Math.min(2,w);const f=w===0;if(!f)S.streak=0;scored(f,id,r.topic)}};
  prog();s.key=null;const run=cx;
- /* בלגן מציץ מהצד מדי פעם. מי שתופס אותו מקבל מטבעות */let pk=-1,pt=R(9,16),py=0;s.over=g=>{if(run.busyPeek)return;if(pk<0&&s.t>pt){pk=0;py=s.H*(.36+Math.random()*.2);pt=s.t}if(pk<0)return;const q=s.t-pt,o=pk===2?1-Math.min(1,q*3):Math.min(1,q*2,Math.max(0,(3.4-q)*2));if(o<=0&&q>.5){pk=-1;pt=pk0?1e9:s.t+R(14,24);return}at(g,424-o*48,s.cam+py,.82,-.32,()=>balagan(g,0,40,1,s.t))};let pk0=false;
+ /* בלגן מציץ מהצד מדי פעם. מי שתופס אותו מקבל מטבעות */let pk=-1,pt=S.age>=9?R(22,38):R(9,16),py=0;s.over=g=>{if(run.busyPeek)return;if(pk<0&&s.t>pt){pk=0;py=s.H*(.36+Math.random()*.2);pt=s.t}if(pk<0)return;const q=s.t-pt,o=pk===2?1-Math.min(1,q*3):Math.min(1,q*2,Math.max(0,(3.4-q)*2));if(o<=0&&q>.5){pk=-1;pt=pk0||S.age>=9?1e9:s.t+R(14,24);return}at(g,424-o*48,s.cam+py,.82,-.32,()=>balagan(g,0,40,1,s.t))};let pk0=false;
  s.pre=(x,y)=>{if(pk!==0||x<336||Math.abs(y-py+10)>62||document.querySelector('.sheet'))return false;pk=2;pt=s.t;pk0=true;cx.coin(3);Snd.boing();s.burst(372,s.cam+py-20,22,{k:'star'});cx.say(t('plCatch'));return true};
- (async()=>{run.topic=lastLevelTopic=levelTopic(id,boost);s.draw=g=>{hall(g,s,s.H*.72);buddy(g,200,s.H*.62,1.3,{t:s.t,mood:'cheer'})};await chapter(id,level);if(me.dead)return;await lesson(id,run.topic);if(me.dead)return;t0=performance.now();if(id==='pizza'||id==='ninja')await askPerm('tilt');if(Sense.ok('tilt'))Sense.listen();if(me.dead)return;await PLAY[id](s,cx);if(me.dead)return;ms=performance.now()-t0;if([2,5,6].includes(level))await(old()?blitz:cakeBonus)(s,run)})().then(()=>{if(me.dead)return;const g=gameState(id),stars=errs===0?3:errs<=2?2:1,old=g.stars[level-1];g.stars[level-1]=Math.max(old,stars);g.plays++;const fast=!calm()&&performance.now()-t0<9e4;const gain=stars*5*(level===6?2:1)+(fast?5:0);S.coins+=gain;const rec=best(id,level,ms);Log.end(stars);Po.joy(28,3);Save.put();result(id,level,stars,gain,fast,rec)}).catch(e=>{console.error(e);map()})}
+ (async()=>{run.topic=lastLevelTopic=levelTopic(id,boost);s.draw=g=>{hall(g,s,s.H*.72);buddy(g,200,s.H*.62,1.3,{t:s.t,mood:'cheer'})};await chapter(id,level);if(me.dead)return;if(S.age<8||!S.les[run.topic]||!gameState(id).plays)await lesson(id,run.topic);if(me.dead)return;S.les[run.topic]=1;t0=performance.now();if(id==='pizza'||id==='ninja')await askPerm('tilt');if(Sense.ok('tilt'))Sense.listen();if(me.dead)return;await PLAY[id](s,cx);if(me.dead)return;ms=performance.now()-t0;if([2,5,6].includes(level))await(old()?blitz:cakeBonus)(s,run)})().then(()=>{if(me.dead)return;const g=gameState(id),stars=errs===0?3:errs<=2?2:1,old=g.stars[level-1];g.stars[level-1]=Math.max(old,stars);g.plays++;const fast=!calm()&&performance.now()-t0<9e4;const gain=stars*5*(level===6?2:1)+(fast?5:0);S.coins+=gain;const rec=best(id,level,ms);Log.end(stars);Po.joy(28,3);Save.put();result(id,level,stars,gain,fast,rec)}).catch(e=>{console.error(e);map()})}
 function result(id,level,stars,gain,fast,rec=''){$('#toast')?.classList.remove('in');const fin=level===5;st.confetti();if(fin){Snd.win();for(let i=1;i<4;i++)st.after(i*900,()=>st&&st.confetti())}else Snd.ok();const nx=level<6?level+1:0,gN=goldN();
  $('#layer').innerHTML=`<div class="sheet done"><canvas width="130" height="124" data-b="cheer:.95"></canvas><h2>${wow(t(fin?'doneAll':'done'))}</h2><p class="cliff">${plotOf(id)[level-1][1]}</p>${fin?`<p class="gnew">${gN===LIST.length?t('plAll'):`${t('plNew')} ${t('plGold',{n:gN,m:LIST.length})}`}</p>`:''}<div class="stars">${[1,2,3].map(i=>star(stars>=i,46)).join('')}</div><p class="gain">${coin} <bdi dir="ltr">+${gain}</bdi>${fast?`<small>${t('fast')}</small>`:''}</p>${rec}${Po.line()}${fin?btn('test',t('tsBtn'),'go',`data-v="${id}:${lastLevelTopic}"`):''}${nx?btn('level',nx===6?t('gold'):t('next'),fin?'alt big':'go',`data-v="${id}:${nx}"`):''}<div class="two">${btn('level',t('again'),'alt',`data-v="${id}:${level}"`)}${btn('map',t('back'),'alt')}</div></div>`;minis($('#layer'));breakCheck();Upd.pop()}
 
