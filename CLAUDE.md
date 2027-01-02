@@ -72,3 +72,11 @@
 שש-בש בתלת ממד, עם מסע של 12 תחנות. נבנה בשיחה "פארק משחקים לילדים", ולכן מעדכנים מהשיחה הזו. ארוז גם בתוך `index.html` בבלוק `id="big-shesh" data-gz="1"`, ונשאר ב-`BIG`, `BIGI` ו-`bigIds`. המדור של המשחקים הגדולים במפה נקרא "משחק חופשי", לבקשת המשתמש.
 
     test -f games/shesh/v3d.js && grep -q 'id="big-shesh"' index.html && grep -q "shesh:{" play.html && echo תקין
+
+## בלי כפל משחקים (מגרסה 49)
+
+שש-בש וגאות מופיעים רק ב"משחק חופשי", בתלת ממד. הגרסאות הישנות שלהם (`CL.backgammon`, `CL.tide`) הוסרו לבקשת המשתמש. לא להחזיר אותן.
+
+בשש-בש כל אחד מטיל קובייה והגדולה פותחת. הקוביות באות מ-`fair()` ב-`games/shesh/core.js`, והיריב לא נוגע בהן. הרמה הקשה היא רשת ב-`games/shesh/brain.js`.
+
+    test -f games/shesh/brain.js && grep -q "fair()" games/shesh/core.js && ! grep -q "CL.backgammon={" index.html && echo תקין

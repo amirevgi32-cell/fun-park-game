@@ -3,8 +3,10 @@
 'use strict';
 var START = { 24: 2, 13: 5, 8: 3, 6: 5 };
 function rng(s) { s = (s % 2147483646) + 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+/* הקוביות: הגרלה של המכשיר עצמו. אותה פונקציה לשני השחקנים, והיא לא מקבלת את הלוח, את התור או את רמת הקושי */
+var CR = typeof crypto !== 'undefined' && crypto.getRandomValues ? new Uint32Array(1) : null; function fair() { if (!CR) return Math.random(); crypto.getRandomValues(CR); return CR[0] / 4294967296; }
 function Game(o) {
-  o = o || {}; this.rnd = o.rnd || Math.random; this.own = [new Array(26).fill(0), new Array(26).fill(0)]; var P = o.pos || START, n = 0; for (var k in P) { this.own[0][k] = this.own[1][k] = P[k]; n += P[k]; } this.n = n; this.turn = o.first || 0; this.dice = []; this.roll0 = []; this.phase = 'roll'; this.win = -1; this.pts = 0; this.hist = []; this.moves = 0;
+  o = o || {}; this.rnd = o.rnd || Math.random; this.dr = o.rnd || fair; this.st = [[0, 0, 0], [0, 0, 0]]; this.own = [new Array(26).fill(0), new Array(26).fill(0)]; var P = o.pos || START, n = 0; for (var k in P) { this.own[0][k] = this.own[1][k] = P[k]; n += P[k]; } this.n = n; this.turn = o.first || 0; this.dice = []; this.roll0 = []; this.phase = 'roll'; this.win = -1; this.pts = 0; this.hist = []; this.moves = 0;
 }
 Game.prototype = {
   copy: function () { var g = Object.create(Game.prototype); g.own = [this.own[0].slice(), this.own[1].slice()]; g.n = this.n; return g; },
@@ -20,7 +22,8 @@ Game.prototype = {
     for (var i = 0; i < D.length; i++) { if (seen[D[i]]) continue; seen[D[i]] = 1; var R = D.slice(0, i).concat(D.slice(i + 1)); for (var k = 25; k > 0; k--) { var t = this.to(p, k, D[i]); if (t < 0) continue; var g = this.copy(); g.put(p, k, t); if (1 + g.depth(p, R) === mx) L.push({ k: k, d: D[i], t: t }); } }
     if (mx === 1 && D.length === 2 && D[0] !== D[1] && !(this.own[p][0] === this.n - 1 && L.every(function (m) { return !m.t; }))) { var b = Math.max(D[0], D[1]); if (L.some(function (m) { return m.d === b; })) L = L.filter(function (m) { return m.d === b; }); } return L;
   },
-  roll: function (a, b) { if (this.phase !== 'roll') return null; a = a || 1 + Math.floor(this.rnd() * 6); b = b || 1 + Math.floor(this.rnd() * 6); this.roll0 = [a, b]; this.dice = a === b ? [a, a, a, a] : [a, b]; this.phase = 'move'; this.hist = []; return this.roll0; },
+  die: function () { return 1 + Math.floor(this.dr() * 6); },
+  roll: function (a, b) { if (this.phase !== 'roll') return null; a = a || this.die(); b = b || this.die(); var z = this.st[this.turn]; z[0]++; z[1] += a + b; z[2] += a === b ? 1 : 0; this.roll0 = [a, b]; this.dice = a === b ? [a, a, a, a] : [a, b]; this.phase = 'move'; this.hist = []; return this.roll0; },
   move: function (k, d) { var m = this.legal().filter(function (x) { return x.k === k && x.d === d; })[0]; if (!m) return null; var p = this.turn; this.hist.push({ own: [this.own[0].slice(), this.own[1].slice()], dice: this.dice.slice() }); var hit = this.put(p, k, m.t); this.dice.splice(this.dice.indexOf(d), 1); this.moves++; if (this.own[p][0] === this.n) { this.phase = 'over'; this.win = p; this.pts = this.own[1 - p][0] ? 1 : 2; } return { p: p, k: k, t: m.t, d: d, hit: hit }; },
   undo: function () { var h = this.hist.pop(); if (!h || this.phase !== 'move') return false; this.own = h.own; this.dice = h.dice; return true; },
   end: function () { if (this.phase !== 'move' || this.legal().length) return false; this.turn = 1 - this.turn; this.phase = 'roll'; this.dice = []; this.hist = []; return true; },
@@ -39,7 +42,21 @@ Game.prototype = {
     return s + b[25] * hm * 2.6;
   },
   homePts: function (p) { var n = 0; for (var k = 1; k < 7; k++) if (this.own[p][k] >= 2) n++; return n; },
+  /* הרמה הקשה: רשת קטנה ששיחקה מאות אלפי משחקים נגד עצמה. היא רואה רק את הלוח ואת הקוביות שכבר הוטלו */
+  net: function (p) { /* הסיכוי של p לנצח, כשתורו להטיל */
+    var N = NETW(), H = N.h, s = N.s, i, j, w, c, x, z, q; for (j = 0; j < H; j++) s[j] = N.hb[j]; function add(i, x) { w = i * H; for (j = 0; j < H; j++) s[j] += x * N.w[w + j]; }
+    for (q = 0; q < 2; q++) { var a = this.own[q ? 1 - p : p]; z = q * 98; for (i = 1; i < 25; i++) { c = a[i]; if (c) { x = z + (i - 1) * 4; add(x, 1); if (c > 1) { add(x + 1, 1); if (c > 2) { add(x + 2, 1); if (c > 3) add(x + 3, (c - 3) / 2); } } } } if (a[25]) add(z + 96, a[25] / 2); if (a[0]) add(z + 97, a[0] / 15); }
+    var o = N.ob; for (j = 0; j < H; j++) o += N.v[j] / (1 + Math.exp(-s[j])); return 1 / (1 + Math.exp(-o));
+  },
+  brain: function () {
+    var p = this.turn, E = this.ends(p, this.dice); if (!E.length || !E[0].path.length) return []; E.forEach(function (e) { e.v = e.g.own[p][0] === e.g.n ? 2 : 1 - e.g.net(1 - p); }); E.sort(function (a, b) { return b.v - a.v; }); if (E.length < 2 || E[0].v > 1) return E[0].path;
+    /* כמה מהלכים קרובים: בודקים את כל 21 ההטלות האפשריות של השני, לפי הסיכוי האמיתי שלהן */
+    var T = E.slice(0, 3).filter(function (e) { return E[0].v - e.v < .035; }); if (T.length < 2) return T[0].path; var t0 = Date.now();
+    for (var i = 0; i < T.length; i++) { var s = 0; for (var a = 1; a < 7; a++) for (var b = a; b < 7; b++) { if (Date.now() - t0 > 450) return T[0].path; var X = T[i].g.ends(1 - p, a === b ? [a, a, a, a] : [a, b]), m = 0; X.forEach(function (x) { var q = x.g.own[1 - p][0] === x.g.n ? 1 : 1 - x.g.net(p); if (q > m) m = q; }); if (!X.length) m = 1 - T[i].g.net(p); s += m * (a === b ? 1 : 2); } T[i].w = 1 - s / 36; }
+    T.sort(function (a, b) { return b.w - a.w; }); return T[0].path;
+  },
   think: function (lv) {
+    if (lv > 2) { if (this.n === 15 && typeof NETW === 'function') return this.brain(); lv = 2; }
     var p = this.turn, R = this.rnd, E = this.ends(p, this.dice); if (!E.length || !E[0].path.length) return []; if (!lv && R() < .55) return E[Math.floor(R() * E.length)].path;
     E.forEach(function (e) { e.v = e.g.value(p) + (lv === 0 ? R() * 22 : lv === 1 ? R() * 30 : 0); }); E.sort(function (a, b) { return b.v - a.v; });
     if (lv > 1 && E.length > 1) { /* חזק: בודק גם את התשובה הטובה ביותר של השני לכמה הטלות */ var T = E.slice(0, 4), RO = [[1, 2], [6, 5], [3, 4], [4, 6], [2, 5], [1, 6], [3, 3], [5, 3], [6, 2]]; T.forEach(function (e) { if (e.v > 9000) return; var s = 0; RO.forEach(function (r) { var D = r[0] === r[1] ? [r[0], r[0], r[0], r[0]] : r, w = e.g.value(p) - e.g.value(1 - p), X = r[0] === r[1] ? [] : e.g.ends(1 - p, D), b = -1e9; X.forEach(function (x) { var q = x.g.value(1 - p) - x.g.value(p); if (q > b) b = q; }); s += X.length ? -b : w; }); e.v = e.v * .35 + s / RO.length * .5; }); T.sort(function (a, b) { return b.v - a.v; }); return T[0].path; } return E[0].path;
@@ -56,4 +73,4 @@ var TRIP = [
   { n: 'הַלּוּחַ הַגָּדוֹל', o: 'ping', lv: 0, th: 2, w: 'full' },
   { n: 'הַקֶּרַח הַגָּדוֹל', o: 'cat', lv: 0, th: 3 }, { n: 'מְעָרַת הַגְּבִישִׁים', o: 'fox', lv: 1, th: 3 }, { n: 'לֵיל הַפָּנָסִים', o: 'bear', lv: 1, th: 4 }, { n: 'הַגַּג שֶׁל הָעִיר', o: 'gidi', lv: 2, th: 4 }, { n: 'תַּחֲנַת הֶחָלָל', o: 'fox', lv: 2, th: 5 }, { n: 'גְּמַר הַגַּלַּקְסְיָה', o: 'pompi', lv: 2, th: 5, cup: 1 }
 ];
-if (typeof module !== 'undefined') module.exports = { Game: Game, rng: rng, TRIP: TRIP, WHO: WHO, START: START };
+if (typeof module !== 'undefined') globalThis.NETW = require('./brain.js'), module.exports = { Game: Game, fair: fair, rng: rng, TRIP: TRIP, WHO: WHO, START: START };
