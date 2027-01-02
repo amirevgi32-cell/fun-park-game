@@ -1,15 +1,15 @@
 {
- "html": 45,
+ "html": 46,
  "apk": 10,
  "minApk": 1,
  "name": "1.9",
- "notes": "מִשְׂחָק חָדָשׁ: שַׁרְשֶׁרֶת הַצְּבָעִים! מִשְׂחַק קְלָפִים תְּלַת־מְמַדִּי עִם מַסָּע שֶׁל שְׁתֵּים עֶשְׂרֵה תַּחֲנוֹת, וְגַם מְשַׂחֲקִים יַחַד. וְקוֹד הוֹרִים כָּל שְׁלוֹשִׁים דַּקּוֹת.",
+ "notes": "פָּחוֹת הַפְסָקוֹת, יוֹתֵר מִשְׂחָק: שְׁאֵלוֹת מִלּוּלִיּוֹת, מַדְבֵּקוֹת וְחַלּוֹנוֹת הֶסְבֵּר מַגִּיעִים רַק מִדֵּי פַּעַם.",
  "win": 4,
  "minWin": 1,
- "htmlSha": "68c7f55e8d5936607e45bb38b377c0ae97021eb66b6673ac3da996e2deb5adb5",
+ "htmlSha": "0df3aec20d5ab9969c75ac3ebc5829b23b2d60e9642022845080ee6c474414e7",
  "apkSha": "182f4d6f696b7a464676d56f02e8c08ab9aa4c958558bc66b83f41ef1532e1ba",
  "winSha": "3fb2adb99431766e4d99336b6fc80963aca129a81e9fce94544a80e4a64b9699",
- "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/20c7013b21cebc310342be0a59f550b11f734e37/index.html",
- "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/20c7013b21cebc310342be0a59f550b11f734e37/park.apk",
- "winUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/20c7013b21cebc310342be0a59f550b11f734e37/FunPark-Setup.exe"
+ "url": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/135b6e3fdd49f60035f3734f91b23e1866c21e6b/index.html",
+ "apkUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/135b6e3fdd49f60035f3734f91b23e1866c21e6b/park.apk",
+ "winUrl": "https://raw.githubusercontent.com/amirevgi32-cell/fun-park-game/135b6e3fdd49f60035f3734f91b23e1866c21e6b/FunPark-Setup.exe"
 }
