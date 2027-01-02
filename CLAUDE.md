@@ -40,3 +40,7 @@
 בפרקט 27 נוספו בגרסה 41 תנועה חלקה, זיכרון ללחיצות (`hpBuf`), קליעה סלחנית יותר וכפתור לרוחב (`l:1` ב-`BIG`).
 
     test -f games/stars/v3d.js && grep -q 'id="big-stars"' index.html && grep -q "stars:{" play.html && grep -q hpBuf games/hoops/index.html && echo תקין
+
+מגרסה 42 דרך הכוכבים כולל מצערת, עשרה עולמות ושלושים מסלולים עם כוח משיכה שונה (`WORLDS` ב-`games/stars/core.js`).
+
+    grep -q WORLDS games/stars/core.js && echo תקין
