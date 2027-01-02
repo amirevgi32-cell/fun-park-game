@@ -3,7 +3,7 @@
 כמה צ'אטים מעלים למאגר הזה במקביל, ולחלקם יש עותק מקור משלהם. כדי שמשחק לא יימחק:
 
 1. `git fetch && git merge --ff-only origin/main` לפני בנייה, ושוב לפני push. לא לדחוף בכוח (`--force`).
-2. המשחקים הגדולים בפארק, לא למחוק אף תיקייה מהם: `gidi`, `geut`, `crown`, `gomi`, `chess`, `hoops`, `storm`, `stars`.
+2. המשחקים הגדולים בפארק, לא למחוק אף תיקייה מהם: `gidi`, `geut`, `crown`, `gomi`, `chess`, `hoops`, `storm`, `stars`, `cards`.
    **הוסרו לבקשת המשתמש ב-1.1.2027, לא להחזיר:** `dunes`, `neon`, `deep`, `phoenix`, `isles`, `glass`, `liquid`, `horizon`, `fractal` (נשארו בהיסטוריה, למשל ב-b248820).
 3. שני משחקים ארוזים גם בתוך `index.html`, כדי שיעבדו באפליקציות שכבר הותקנו: `<script type="text/plain" id="big-gomi">` ו-`id="big-chess"`. אחרי בנייה מהמקור מעתיקים את שני הבלוקים מ-`index.html` שב-`origin/main`.
 4. ב-`index.html` וב-`play.html` חייבים להישאר `gomi` ו-`chess` בתוך `BIG`, `BIGI` ו-`bigIds`.
@@ -11,7 +11,7 @@
 
 בדיקה לפני push:
 
-    for g in gidi geut crown gomi chess hoops storm stars; do test -f games/$g/index.html || echo "חסר $g"; done
+    for g in gidi geut crown gomi chess hoops storm stars cards; do test -f games/$g/index.html || echo "חסר $g"; done
     grep -q 'id="big-chess"' index.html && grep -q 'id="big-gomi"' index.html && grep -q "chess:{" play.html && grep -q "gomi:{" play.html && echo תקין
 
 ## גומי לכוכבים: שכבת הגרפיקה
@@ -52,3 +52,11 @@
 ארבעים שלבים, תשעה עולמות (`WORLDS` ב-`games/gidi/core.js`) ותשעה בוסים. נבנה בשיחה "פארק משחקים לילדים", ולכן מעדכנים מהשיחה הזו. העלאה של גידי ממקור ישן מחזירה את המשחק לשמונה שלבים.
 
     grep -q WORLDS games/gidi/core.js && test -f games/gidi/music/boss2.mp3 && echo תקין
+
+## שרשרת הצבעים (`cards`, מגרסה 45)
+
+משחק קלפים בתלת ממד עם שם וציורים מקוריים (לא להשתמש בשם או בקלפים של משחק מסחרי). נבנה בשיחה "פארק משחקים לילדים", ולכן מעדכנים מהשיחה הזו. ארוז גם בתוך `index.html` בבלוק `id="big-cards" data-gz="1"`, ונשאר ב-`BIG`, `BIGI` ו-`bigIds`.
+
+    test -f games/cards/v3d.js && grep -q 'id="big-cards"' index.html && grep -q "cards:{" play.html && echo תקין
+
+מגרסה 45 קוד ההורים מופיע כל 30 דקות משחק (`ltMin:30`, ולא 10).

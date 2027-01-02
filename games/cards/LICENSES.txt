@@ -1,0 +1,7 @@
+MUSIC - all by Bryan Teoh, composed and dedicated to the Public Domain in 2020 (as stated in the files themselves, FreePD collection):
+  menu.mp3  Spring Chicken
+  a.mp3     Downtown Boogie
+  b.mp3     Managing Mischief
+  Re-encoded, looped and level-matched.
+
+3D: three.js (MIT). Font: Fredoka (OFL). Game name, card art, characters and stages are original to this park.
